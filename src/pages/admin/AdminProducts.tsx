@@ -47,7 +47,7 @@ const AdminProducts = () => {
 
   const {
     products,
-    filteredProducts,
+    paginatedProducts,
     
     isLoading,
     error,
@@ -560,7 +560,7 @@ const AdminProducts = () => {
 
       {/* Products Table */}
       <AdminDataTable
-        data={filteredProducts}
+        data={paginatedProducts}
         columns={columns}
         getRowId={(p) => p.id}
         isLoading={isLoading}
