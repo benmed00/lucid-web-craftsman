@@ -24,6 +24,7 @@ import { Plus, Save } from 'lucide-react';
 import { insertAdminProductRow } from '@/services/adminProductsApi';
 import { toast } from 'sonner';
 import { ProductImageManager } from './ProductImageManager';
+import { ProductDescriptionGenerator } from './ProductDescriptionGenerator';
 
 interface ProductFormData {
   name: string;
@@ -67,6 +68,7 @@ export const ProductFormWithImages = ({
 }: ProductFormWithImagesProps) => {
   const [open, setOpen] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [generating, setGenerating] = useState(false);
   const [formData, setFormData] = useState<ProductFormData>({
     name: '',
     price: '',
@@ -182,7 +184,7 @@ export const ProductFormWithImages = ({
   };
 
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
+    <Dialog open={open} onOpenChange={(next) => { if (!generating) setOpen(next); }}>
       <DialogTrigger asChild>
         <Button className="gap-2">
           <Plus className="h-4 w-4" />
@@ -292,6 +294,12 @@ export const ProductFormWithImages = ({
                     required
                   />
                 </div>
+                <ProductDescriptionGenerator
+                  product={{ ...formData, price: Number(formData.price), weight_grams: Number(formData.weight_grams),
+                    stock_quantity: Number(formData.stock_quantity), min_stock_level: Number(formData.min_stock_level) }}
+                  onBusyChange={setGenerating}
+                  onApply={(description) => handleInputChange('description', description)}
+                />
               </CardContent>
             </Card>
 

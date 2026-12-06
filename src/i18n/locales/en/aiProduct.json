@@ -1,0 +1,20 @@
+{
+  "generate": "Generate a description with AI",
+  "generating": "Writing…",
+  "technique": "Making technique",
+  "origin": "Confirmed region or origin",
+  "productionTime": "Confirmed production time",
+  "facts": "Other confirmed details",
+  "preview": "Suggested description",
+  "apply": "Use this description",
+  "applied": "Description added to the form",
+  "required": "Enter the product name, category and material before generating a description.",
+  "failed": "Generation failed. Your details and current description have been kept.",
+  "unauthorized": "Your session has expired. Sign in again to generate a description.",
+  "forbidden": "Description generation is restricted to administrators.",
+  "credits": "There are not enough AI credits. Add credits in Lovable to continue.",
+  "rateLimit": "The service is currently busy. Try again later.",
+  "unavailable": "The AI service is unavailable. Check its configuration in Lovable.",
+  "refused": "The model could not write this description. Check the supplied details.",
+  "incomplete": "Generation did not finish. Partial text has been kept but not applied."
+}

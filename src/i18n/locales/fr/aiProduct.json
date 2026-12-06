@@ -1,0 +1,20 @@
+{
+  "generate": "Générer une description avec l’IA",
+  "generating": "Rédaction en cours…",
+  "technique": "Technique de fabrication",
+  "origin": "Région ou origine confirmée",
+  "productionTime": "Délai de fabrication confirmé",
+  "facts": "Autres détails confirmés",
+  "preview": "Description proposée",
+  "apply": "Utiliser cette description",
+  "applied": "Description ajoutée au formulaire",
+  "required": "Renseignez le nom, la catégorie et le matériau du produit avant de générer une description.",
+  "failed": "La génération a échoué. Vos informations et votre description actuelle sont conservées.",
+  "unauthorized": "Votre session a expiré. Reconnectez-vous pour générer une description.",
+  "forbidden": "La génération est réservée aux administrateurs.",
+  "credits": "Les crédits IA sont insuffisants. Ajoutez des crédits dans Lovable pour continuer.",
+  "rateLimit": "Le service est momentanément sollicité. Réessayez plus tard.",
+  "unavailable": "Le service IA n’est pas disponible. Vérifiez sa configuration dans Lovable.",
+  "refused": "Le modèle n’a pas pu rédiger cette description. Vérifiez les détails fournis.",
+  "incomplete": "La génération n’est pas terminée. Le texte partiel reste disponible, mais n’a pas été appliqué."
+}

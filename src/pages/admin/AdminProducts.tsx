@@ -29,6 +29,7 @@ import {
 } from 'lucide-react';
 import { ProductImageManager } from '@/components/admin/ProductImageManager';
 import { ProductFormWithImages } from '@/components/admin/ProductFormWithImages';
+import { ProductDescriptionGenerator } from '@/components/admin/ProductDescriptionGenerator';
 import { Product } from '@/shared/interfaces/Iproduct.interface';
 import { toast } from 'sonner';
 import { Link } from 'react-router-dom';
@@ -44,6 +45,7 @@ const AdminProducts = () => {
   const [isNewProduct, setIsNewProduct] = useState(false);
   const [categories] = useState<string[]>(['Sacs', 'Chapeaux']);
   const [formData, setFormData] = useState<Partial<Product>>({});
+  const [generatingDescription, setGeneratingDescription] = useState(false);
 
   const {
     products,
@@ -586,7 +588,7 @@ const AdminProducts = () => {
 
 
       {/* Edit Product Dialog */}
-      <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+      <Dialog open={isDialogOpen} onOpenChange={(next) => { if (!generatingDescription) setIsDialogOpen(next); }}>
         <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle>
@@ -600,12 +602,17 @@ const AdminProducts = () => {
           </DialogHeader>
 
           <ProductForm />
+          <ProductDescriptionGenerator
+            product={formData}
+            onBusyChange={setGeneratingDescription}
+            onApply={(description) => setFormData((previous) => ({ ...previous, description }))}
+          />
 
           <div className="flex justify-end gap-2 mt-4">
-            <Button variant="outline" onClick={() => setIsDialogOpen(false)}>
+            <Button variant="outline" disabled={generatingDescription} onClick={() => setIsDialogOpen(false)}>
               Annuler
             </Button>
-            <Button onClick={handleSaveProduct}>
+            <Button disabled={generatingDescription} onClick={handleSaveProduct}>
               {isNewProduct ? 'Créer' : 'Enregistrer'}
             </Button>
           </div>

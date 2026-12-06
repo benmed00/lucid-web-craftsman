@@ -12,6 +12,7 @@ import frCheckout from './locales/fr/checkout.json';
 import frAuth from './locales/fr/auth.json';
 import frErrors from './locales/fr/errors.json';
 import frPages from './locales/fr/pages.json';
+import frAiProduct from './locales/fr/aiProduct.json';
 
 // Import English translations
 import enCommon from './locales/en/common.json';
@@ -20,6 +21,7 @@ import enCheckout from './locales/en/checkout.json';
 import enAuth from './locales/en/auth.json';
 import enErrors from './locales/en/errors.json';
 import enPages from './locales/en/pages.json';
+import enAiProduct from './locales/en/aiProduct.json';
 
 // Define available languages
 export const supportedLanguages = ['fr', 'en'] as const;
@@ -50,6 +52,7 @@ export const namespaces = [
   'auth',
   'errors',
   'pages',
+  'aiProduct',
 ] as const;
 export type Namespace = (typeof namespaces)[number];
 
@@ -62,6 +65,7 @@ export const resources = {
     auth: frAuth,
     errors: frErrors,
     pages: frPages,
+    aiProduct: frAiProduct,
   },
   en: {
     common: enCommon,
@@ -70,6 +74,7 @@ export const resources = {
     auth: enAuth,
     errors: enErrors,
     pages: enPages,
+    aiProduct: enAiProduct,
   },
 } as const;
 
