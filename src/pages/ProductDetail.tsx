@@ -388,8 +388,7 @@ const ProductDetail: React.FC = () => {
         type="product"
         product={{
           ...product,
-          stock_quantity:
-            singleStockInfo?.available ?? product.stock_quantity ?? 0,
+          stock_quantity: singleStockInfo?.available ?? product.stock_quantity,
           rating_average: productRating,
           rating_count: reviewCount,
         }}
@@ -406,7 +405,10 @@ const ProductDetail: React.FC = () => {
       <div className="min-h-dvh bg-background">
         <main id="main-content" className="container mx-auto px-4 py-8">
           {/* Breadcrumbs */}
-          <nav className="mb-8" aria-label={t('common:accessibility.breadcrumb')}>
+          <nav
+            className="mb-8"
+            aria-label={t('common:accessibility.breadcrumb')}
+          >
             <ol className="flex items-center space-x-2 text-sm text-muted-foreground">
               <li>
                 <Link to="/" className="hover:text-primary transition-colors">
@@ -485,7 +487,7 @@ const ProductDetail: React.FC = () => {
                       <Button
                         variant="ghost"
                         size="sm"
-                        aria-label={t("product.zoomImage", "Zoom image")}
+                        aria-label={t('product.zoomImage', 'Zoom image')}
                         className="absolute top-4 right-4 bg-background/80 hover:bg-background shadow-lg opacity-0 group-hover:opacity-100 transition-opacity"
                       >
                         <Eye className="h-4 w-4" aria-hidden="true" />
@@ -699,7 +701,11 @@ const ProductDetail: React.FC = () => {
 
                   <Dialog open={shareMenuOpen} onOpenChange={setShareMenuOpen}>
                     <DialogTrigger asChild>
-                      <Button variant="outline" size="icon" aria-label={t('productDetail.share.title')}>
+                      <Button
+                        variant="outline"
+                        size="icon"
+                        aria-label={t('productDetail.share.title')}
+                      >
                         <Share2 className="h-4 w-4" />
                       </Button>
                     </DialogTrigger>
