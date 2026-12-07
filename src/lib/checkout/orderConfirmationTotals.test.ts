@@ -17,8 +17,11 @@ describe('resolveOrderAmountTotals', () => {
   });
 
   it('derives standard shipping from EUR item rows without dividing them by 100', () => {
-    expect(
-      resolveOrderAmountTotals({ amount: 4195 }, 35)
-    ).toEqual({ total: 41.95, subtotal: 35, shipping: 6.95, discount: 0 });
+    expect(resolveOrderAmountTotals({ amount: 4195 }, 35)).toEqual({
+      total: 41.95,
+      subtotal: 35,
+      shipping: 6.95,
+      discount: 0,
+    });
   });
 });

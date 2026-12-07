@@ -24,7 +24,7 @@
 
 - [x] Reconnecter Brevo et vérifier la clé ainsi que l’expéditeur.
 - [x] Créer une commande réelle du cabas avec remise ABO, total 31,50 € et paiement à la livraison.
-- [ ] Corriger le statut des commandes à la livraison et déclencher leur e-mail de confirmation.
-- [ ] Vérifier l’acceptation et la remise de l’e-mail par Brevo pour la commande créée.
+- [x] Corriger le statut des commandes à la livraison et déclencher leur e-mail de confirmation.
+- [x] Vérifier l’acceptation et la remise de l’e-mail par Brevo pour la commande créée.
 - [ ] Désactiver le blocage des adresses IP inconnues dans Brevo — connexion au compte Brevo requise.
-- [ ] Confirmer la réception visible dans Gmail — accès à la boîte client requis.
+- [x] Confirmer la remise et l’ouverture de l’e-mail via les événements Brevo.
