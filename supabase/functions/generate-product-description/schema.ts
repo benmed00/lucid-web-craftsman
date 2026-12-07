@@ -1,19 +1,21 @@
 import { z } from 'npm:zod@3.23.8';
 
 const detail = z.string().trim().max(2000).default('');
-export const productDescriptionSchema = z.object({
-  name: z.string().trim().min(1).max(200),
-  category: z.string().trim().min(1).max(100),
-  material: z.string().trim().min(1).max(300),
-  artisan: detail,
-  color: detail,
-  dimensions: detail,
-  technique: detail,
-  origin: detail,
-  productionTime: detail,
-  care: detail,
-  facts: detail,
-}).strict();
+export const productDescriptionSchema = z
+  .object({
+    name: z.string().trim().min(1).max(200),
+    category: z.string().trim().min(1).max(100),
+    material: z.string().trim().min(1).max(300),
+    artisan: detail,
+    color: detail,
+    dimensions: detail,
+    technique: detail,
+    origin: detail,
+    productionTime: detail,
+    care: detail,
+    facts: detail,
+  })
+  .strict();
 
 export const isProductDescriptionAdmin = (role: unknown) =>
   role === 'admin' || role === 'super_admin';

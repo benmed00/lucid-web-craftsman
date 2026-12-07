@@ -12,6 +12,7 @@ import {
   fireEvent,
   render,
   screen,
+  waitFor,
   within,
 } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -20,6 +21,9 @@ import { MemoryRouter } from 'react-router-dom';
 import AdminProducts from '@/pages/admin/AdminProducts';
 import { ADMIN_PRODUCTS_QUERY_KEY } from '@/hooks/admin/useAdminProducts';
 import type { Product } from '@/shared/interfaces/Iproduct.interface';
+import '@/i18n';
+import * as descriptionApi from '@/services/productDescriptionApi';
+import { updateAdminProductReturnRow } from '@/services/adminProductsApi';
 
 vi.mock('@/services/productService', () => ({
   ProductService: { getAllProducts: vi.fn() },
@@ -47,6 +51,8 @@ const products = Array.from({ length: 29 }, (_, index) => ({
   price: 30,
   images: [],
   stock_quantity: 10,
+  material: 'Doum',
+  description: 'Description actuelle',
 })) as Product[];
 
 // Radix Select scrolls its focused option; jsdom has no scrolling API.
@@ -60,7 +66,10 @@ beforeAll(() => {
     value: vi.fn(),
   });
 });
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  vi.restoreAllMocks();
+});
 afterAll(() => {
   if (scrollDescriptor) {
     Object.defineProperty(
@@ -71,6 +80,45 @@ afterAll(() => {
   } else {
     Reflect.deleteProperty(HTMLElement.prototype, 'scrollIntoView');
   }
+});
+
+describe('AdminProducts generated description integration', () => {
+  it('keeps the existing description until approval, then saves the approved text', async () => {
+    const user = userEvent.setup();
+    const proposed = 'Panier tressé en doum.';
+    vi.spyOn(descriptionApi, 'generateProductDescription').mockImplementation(
+      async (_, onText) => {
+        onText(proposed);
+        return proposed;
+      }
+    );
+    vi.mocked(updateAdminProductReturnRow).mockResolvedValue({
+      ...products[0],
+      description: proposed,
+    });
+    renderProducts();
+    await user.click(screen.getAllByRole('button', { name: 'Modifier' })[0]);
+    const dialog = within(screen.getByRole('dialog'));
+    await user.click(
+      dialog.getByRole('button', { name: 'Générer une description avec l’IA' })
+    );
+    expect(dialog.getByLabelText('Description')).toHaveValue(
+      'Description actuelle'
+    );
+    expect(updateAdminProductReturnRow).not.toHaveBeenCalled();
+    await user.click(
+      dialog.getByRole('button', { name: 'Utiliser cette description' })
+    );
+    expect(dialog.getByLabelText('Description')).toHaveValue(proposed);
+    expect(updateAdminProductReturnRow).not.toHaveBeenCalled();
+    await user.click(dialog.getByRole('button', { name: 'Enregistrer' }));
+    await waitFor(() =>
+      expect(updateAdminProductReturnRow).toHaveBeenCalledWith(
+        1,
+        expect.objectContaining({ description: proposed })
+      )
+    );
+  });
 });
 
 function renderProducts() {

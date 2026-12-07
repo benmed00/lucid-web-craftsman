@@ -20,13 +20,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import {
-  Edit,
-  Search,
-  Filter,
-  ImageIcon,
-  RefreshCw,
-} from 'lucide-react';
+import { Edit, Search, Filter, ImageIcon, RefreshCw } from 'lucide-react';
 import { ProductImageManager } from '@/components/admin/ProductImageManager';
 import { ProductFormWithImages } from '@/components/admin/ProductFormWithImages';
 import { ProductDescriptionGenerator } from '@/components/admin/ProductDescriptionGenerator';
@@ -50,7 +44,7 @@ const AdminProducts = () => {
   const {
     products,
     paginatedProducts,
-    
+
     isLoading,
     error,
     refresh,
@@ -68,7 +62,6 @@ const AdminProducts = () => {
     goToPage,
     setItemsPerPage,
   } = useAdminProducts();
-
 
   const handleEditProduct = (product: Product) => {
     setEditingProduct(product);
@@ -128,7 +121,6 @@ const AdminProducts = () => {
       // toast handled by mutation onError
     }
   };
-
 
   const ProductForm = () => {
     return (
@@ -459,7 +451,9 @@ const AdminProducts = () => {
       cell: (product) => (
         <div className="flex flex-wrap gap-1">
           {product.is_active === false ? (
-            <Badge variant="secondary" className="text-xs">Inactif</Badge>
+            <Badge variant="secondary" className="text-xs">
+              Inactif
+            </Badge>
           ) : (
             <Badge className="bg-primary/10 text-primary text-xs">Actif</Badge>
           )}
@@ -469,7 +463,9 @@ const AdminProducts = () => {
             </Badge>
           )}
           {product.is_featured && (
-            <Badge variant="outline" className="text-xs">Vedette</Badge>
+            <Badge variant="outline" className="text-xs">
+              Vedette
+            </Badge>
           )}
         </div>
       ),
@@ -494,7 +490,6 @@ const AdminProducts = () => {
       ),
     },
   ];
-
 
   return (
     <div className="space-y-6">
@@ -586,9 +581,13 @@ const AdminProducts = () => {
         }}
       />
 
-
       {/* Edit Product Dialog */}
-      <Dialog open={isDialogOpen} onOpenChange={(next) => { if (!generatingDescription) setIsDialogOpen(next); }}>
+      <Dialog
+        open={isDialogOpen}
+        onOpenChange={(next) => {
+          if (!generatingDescription) setIsDialogOpen(next);
+        }}
+      >
         <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle>
@@ -605,14 +604,23 @@ const AdminProducts = () => {
           <ProductDescriptionGenerator
             product={formData}
             onBusyChange={setGeneratingDescription}
-            onApply={(description) => setFormData((previous) => ({ ...previous, description }))}
+            onApply={(description) =>
+              setFormData((previous) => ({ ...previous, description }))
+            }
           />
 
           <div className="flex justify-end gap-2 mt-4">
-            <Button variant="outline" disabled={generatingDescription} onClick={() => setIsDialogOpen(false)}>
+            <Button
+              variant="outline"
+              disabled={generatingDescription}
+              onClick={() => setIsDialogOpen(false)}
+            >
               Annuler
             </Button>
-            <Button disabled={generatingDescription} onClick={handleSaveProduct}>
+            <Button
+              disabled={generatingDescription}
+              onClick={handleSaveProduct}
+            >
               {isNewProduct ? 'Créer' : 'Enregistrer'}
             </Button>
           </div>
