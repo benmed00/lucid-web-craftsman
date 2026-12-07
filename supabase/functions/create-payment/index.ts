@@ -16,6 +16,7 @@ import {
   sumCheckoutLineItemsCents,
 } from './lib/amounts.ts';
 import { getVerifiedGuestId } from '../_shared/guest-auth.ts';
+import { sendConfirmationEmail } from '../_shared/confirm-order.ts';
 import { signOrderLinkToken } from '../_shared/invoice/token.ts';
 import { resolveOptionalUserFromAuthHeader } from './lib/auth-user.ts';
 import { parseCheckoutRequestBody } from './lib/checkout-schema.ts';
@@ -43,6 +44,10 @@ import { createPaymentEventLogger } from './lib/payment-events.ts';
 import { createCheckoutStripeClient } from './lib/stripe-client.ts';
 import { lookupStripeCustomerIdByEmail } from './lib/stripe-customer.ts';
 import { buildCheckoutSessionCreateParams } from './lib/stripe-session.ts';
+import {
+  COD_ORDER_CONFIRMATION_UPDATE,
+  orderItemsForCodConfirmationEmail,
+} from './lib/cod.ts';
 import {
   buildVerifiedCartItems,
   collectProductIds,
@@ -411,19 +416,48 @@ serve(async (req) => {
     if (paymentMethod === 'cod') {
       const checkoutSessionId: string | null =
         req.headers.get('x-checkout-session-id') || null;
-      await supabaseService
+      const { error: codUpdateError } = await supabaseService
         .from('orders')
         .update({
-          status: 'confirmed',
-          order_status: 'confirmed',
-          payment_method: 'cod',
+          ...COD_ORDER_CONFIRMATION_UPDATE,
           ...(checkoutSessionId
             ? { checkout_session_id: checkoutSessionId }
             : {}),
         })
         .eq('id', orderData.id);
 
+      if (codUpdateError) {
+        logStep('COD order confirmation failed', {
+          orderId: orderData.id,
+          correlationId,
+          error: codUpdateError.message,
+        });
+        return new Response(
+          JSON.stringify({
+            error: 'Impossible de confirmer la commande à la livraison.',
+            error_type: 'order_confirmation',
+          }),
+          {
+            headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+            status: 500,
+          }
+        );
+      }
+
       logStep('COD order confirmed', { orderId: orderData.id, correlationId });
+
+      await sendConfirmationEmail(supabaseService, {
+        orderId: orderData.id,
+        customerEmail: customerInfo!.email,
+        customerName:
+          `${customerInfo!.firstName} ${customerInfo!.lastName}`.trim(),
+        orderItems: orderItemsForCodConfirmationEmail(orderItems),
+        orderAmount: totalAmountCents,
+        currency: 'EUR',
+        shippingAddress,
+        discountAmountCents,
+        source: 'create-payment-cod',
+      });
 
       await logPaymentEvent({
         order_id: orderData.id,

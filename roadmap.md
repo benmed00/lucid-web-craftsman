@@ -19,3 +19,12 @@
 - [x] Vérifier son enregistrement avec le statut « new ».
 - [x] Ajouter l’écran admin des messages avec liste masquée, détail audité et changement de statut super-admin.
 - [ ] Vérifier sa réception dans l’interface admin avec une session administrateur réelle — accès indisponible pour ce Supabase externe.
+
+# Commande test et confirmation
+
+- [x] Reconnecter Brevo et vérifier la clé ainsi que l’expéditeur.
+- [x] Créer une commande réelle du cabas avec remise ABO, total 31,50 € et paiement à la livraison.
+- [ ] Corriger le statut des commandes à la livraison et déclencher leur e-mail de confirmation.
+- [ ] Vérifier l’acceptation et la remise de l’e-mail par Brevo pour la commande créée.
+- [ ] Désactiver le blocage des adresses IP inconnues dans Brevo — connexion au compte Brevo requise.
+- [ ] Confirmer la réception visible dans Gmail — accès à la boîte client requis.
