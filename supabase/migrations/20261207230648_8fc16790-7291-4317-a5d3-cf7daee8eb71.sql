@@ -1,0 +1,1 @@
+DROP POLICY IF EXISTS "Anonymous users can upload error screenshots" ON storage.objects;
