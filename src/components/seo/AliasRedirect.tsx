@@ -1,7 +1,7 @@
 import { Navigate } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 
-const SITE_URL = 'https://rif-raw-straw.lovable.app';
+const SITE_URL = 'https://www.rifelegance.com';
 
 interface AliasRedirectProps {
   /** Canonical target path, e.g. "/" or "/products". */

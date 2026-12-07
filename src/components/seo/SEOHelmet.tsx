@@ -59,7 +59,7 @@ const SEOHelmet = ({
           'durable',
           'traditionnel',
         ];
-  const siteUrl = 'https://rif-raw-straw.lovable.app';
+  const siteUrl = 'https://www.rifelegance.com';
   const fullUrl = url ? `${siteUrl}${url}` : siteUrl;
   const fullImageUrl = image.startsWith('http') ? image : `${siteUrl}${image}`;
 

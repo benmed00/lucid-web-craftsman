@@ -5,7 +5,7 @@ import SEOHelmet from '@/components/seo/SEOHelmet';
 import { trackContact } from '@/lib/tracking/pixels';
 
 const CareGuide = () => {
-  const url = 'https://rif-raw-straw.lovable.app/care-guide';
+  const url = 'https://www.rifelegance.com/care-guide';
 
   const articleSchema = {
     '@context': 'https://schema.org',

@@ -4,7 +4,7 @@ import PageFooter from '@/components/PageFooter';
 import SEOHelmet from '@/components/seo/SEOHelmet';
 
 const StyleGuideHats = () => {
-  const url = 'https://rif-raw-straw.lovable.app/blog/straw-hat-style-guide';
+  const url = 'https://www.rifelegance.com/blog/straw-hat-style-guide';
 
   const articleSchema = {
     '@context': 'https://schema.org',
@@ -16,7 +16,7 @@ const StyleGuideHats = () => {
     author: { '@type': 'Organization', name: 'Rif Elegance' },
     publisher: { '@type': 'Organization', name: 'Rif Elegance' },
     mainEntityOfPage: url,
-    image: 'https://rif-raw-straw.lovable.app/assets/images/home_page_image.webp',
+    image: 'https://www.rifelegance.com/assets/images/home_page_image.webp',
     inLanguage: 'en',
     datePublished: '2026-07-07',
     dateModified: '2026-07-07',

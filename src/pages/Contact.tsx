@@ -205,8 +205,8 @@ const Contact = () => {
             '@context': 'https://schema.org',
             '@type': 'LocalBusiness',
             name: 'Rif Raw Straw',
-            url: 'https://rif-raw-straw.lovable.app/contact',
-            image: 'https://rif-raw-straw.lovable.app/favicon.png',
+            url: 'https://www.rifelegance.com/contact',
+            image: 'https://www.rifelegance.com/favicon.png',
             telephone: '+33 6 00 00 00 00',
             email: 'contact@rif-elegance.com',
             address: {

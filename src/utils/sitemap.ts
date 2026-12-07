@@ -18,7 +18,7 @@ interface SitemapUrl {
 export class SitemapGenerator {
   private baseUrl: string;
 
-  constructor(baseUrl: string = 'https://rifrawstraw.lovable.app') {
+  constructor(baseUrl: string = 'https://www.rifelegance.com') {
     this.baseUrl = baseUrl.replace(/\/$/, ''); // Remove trailing slash
   }
 
