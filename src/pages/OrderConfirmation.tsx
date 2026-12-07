@@ -42,6 +42,7 @@ import {
   fallbackTotalMinorFromOrder,
 } from '@/lib/checkout/pricingSnapshot';
 import { resolveCustomerEmail } from '@/lib/checkout/customerEmail';
+import { resolveOrderAmountTotals } from '@/lib/checkout/orderConfirmationTotals';
 import { looksLikeOrderUuid } from '@/lib/checkout/orderUuid';
 
 // ================================================================
@@ -121,17 +122,11 @@ function resolveTotals(
       discount: row.discount_minor / 100,
     };
   }
-  const minorTotal = fallbackTotalMinorFromOrder(order);
-  const totalEuro = minorTotal / 100;
-  const subtotalMinor = items.reduce((s, i) => s + i.totalPrice, 0);
-  const subtotalEuro = subtotalMinor / 100;
+  const itemsTotalEuros = items.reduce((sum, item) => sum + item.totalPrice, 0);
   return {
     source: 'order_amount',
     currency: (order.currency || 'EUR').toUpperCase(),
-    total: totalEuro,
-    subtotal: subtotalEuro,
-    shipping: Math.max(0, totalEuro - subtotalEuro),
-    discount: 0,
+    ...resolveOrderAmountTotals(order, itemsTotalEuros),
   };
 }
 
@@ -203,9 +198,11 @@ function OrderSuccess({
   const customerName = addr
     ? `${addr.first_name || ''} ${addr.last_name || ''}`.trim()
     : '';
-  const paymentLabel = (
-    order.metadata as { payment_method_label?: string } | null
-  )?.payment_method_label;
+  const isCod = order.payment_method === 'cod';
+  const paymentLabel = isCod
+    ? t('paymentSuccess.orderConfirmation.codMethod')
+    : (order.metadata as { payment_method_label?: string } | null)
+        ?.payment_method_label;
 
   return (
     <>
@@ -214,7 +211,9 @@ function OrderSuccess({
           <CheckCircle className="w-14 h-14 text-primary" strokeWidth={2.5} />
         </div>
         <h1 className="font-serif text-3xl md:text-4xl font-bold text-foreground mb-3">
-          {t('paymentSuccess.orderConfirmation.successHeadline')}
+          {isCod
+            ? t('paymentSuccess.orderConfirmation.codSuccessHeadline')
+            : t('paymentSuccess.orderConfirmation.successHeadline')}
         </h1>
         <p className="text-base md:text-lg text-foreground/90 font-medium mb-2">
           {t('paymentSuccess.orderConfirmation.successSubline')}
@@ -355,7 +354,11 @@ function OrderSuccess({
             </span>
           </div>
           <div className="flex justify-between text-base font-bold text-foreground pt-2 border-t border-border">
-            <span>{t('paymentSuccess.orderConfirmation.totalPaid')}</span>
+            <span>
+              {isCod
+                ? t('paymentSuccess.orderConfirmation.totalToPayOnDelivery')
+                : t('paymentSuccess.orderConfirmation.totalPaid')}
+            </span>
             <span>
               {totalEuros.toFixed(2)} {currencySymbol}
             </span>
@@ -368,9 +371,13 @@ function OrderSuccess({
             <div className="flex items-center gap-2 text-xs text-muted-foreground">
               <CreditCard className="w-3.5 h-3.5" />
               <span>
-                {t('paymentSuccess.orderConfirmation.paidWith', {
-                  method: paymentLabel,
-                })}
+                {isCod
+                  ? t('paymentSuccess.orderConfirmation.codPaymentMethod', {
+                      method: paymentLabel,
+                    })
+                  : t('paymentSuccess.orderConfirmation.paidWith', {
+                      method: paymentLabel,
+                    })}
               </span>
             </div>
           </div>
@@ -405,7 +412,9 @@ function OrderSuccess({
               {t('paymentSuccess.orderConfirmation.trustPaymentSecure')}
             </p>
             <p className="text-[11px] text-muted-foreground">
-              {t('paymentSuccess.orderConfirmation.trustStripe')}
+              {isCod
+                ? t('paymentSuccess.orderConfirmation.trustCod')
+                : t('paymentSuccess.orderConfirmation.trustStripe')}
             </p>
           </div>
           <div className="flex flex-col items-center gap-1.5">

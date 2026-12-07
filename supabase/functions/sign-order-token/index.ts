@@ -5,12 +5,13 @@
  * session that placed it, a signed link (payment return / e-mail), or an
  * admin. Anything else gets the same 404 as an unknown order.
  */
-import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+import { createClient } from '@supabase/supabase-js';
 import { signOrderToken } from '../_shared/invoice/token.ts';
 import {
   callerCanAccessOrder,
   resolveOrderCaller,
 } from '../_shared/order-access.ts';
+import { canIssueOrderConfirmationToken } from './status.ts';
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -82,17 +83,10 @@ Deno.serve(async (req) => {
       return json({ error: 'Order not found' }, 404);
     }
 
-    // Only issue tokens for orders that have actually been paid / progressed.
-    const ALLOWED = new Set([
-      'paid',
-      'processing',
-      'completed',
-      'shipped',
-      'delivered',
-    ]);
+    // Paid orders and validated COD orders may view their confirmation.
     const status = (order.status || '').toLowerCase();
     const orderStatus = (order.order_status || '').toLowerCase();
-    if (!ALLOWED.has(status) && !ALLOWED.has(orderStatus)) {
+    if (!canIssueOrderConfirmationToken(status, orderStatus)) {
       console.warn(
         JSON.stringify({
           fn: 'sign-order-token',

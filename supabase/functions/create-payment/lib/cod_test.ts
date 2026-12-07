@@ -1,16 +1,27 @@
 import { assertEquals } from '@std/assert';
 import {
-  COD_ORDER_CONFIRMATION_UPDATE,
+  buildCodOrderConfirmationUpdate,
   orderItemsForCodConfirmationEmail,
 } from './cod.ts';
 import type { OrderItemInsert } from '../types.ts';
 
 Deno.test('COD confirmation validates fulfilment without marking the order paid', () => {
-  assertEquals(COD_ORDER_CONFIRMATION_UPDATE, {
-    status: 'confirmed',
-    order_status: 'validated',
-    payment_method: 'cod',
-  });
+  assertEquals(
+    buildCodOrderConfirmationUpdate({
+      subtotalCents: 3500,
+      discountAmountCents: 350,
+      totalAmountCents: 3150,
+    }),
+    {
+      status: 'confirmed',
+      order_status: 'validated',
+      payment_method: 'cod',
+      subtotal_amount: 3500,
+      discount_amount: 350,
+      shipping_amount: 0,
+      total_amount: 3150,
+    }
+  );
 });
 
 Deno.test('COD confirmation email converts database EUR prices to cents', () => {

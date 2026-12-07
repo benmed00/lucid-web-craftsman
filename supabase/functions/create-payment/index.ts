@@ -45,7 +45,7 @@ import { createCheckoutStripeClient } from './lib/stripe-client.ts';
 import { lookupStripeCustomerIdByEmail } from './lib/stripe-customer.ts';
 import { buildCheckoutSessionCreateParams } from './lib/stripe-session.ts';
 import {
-  COD_ORDER_CONFIRMATION_UPDATE,
+  buildCodOrderConfirmationUpdate,
   orderItemsForCodConfirmationEmail,
 } from './lib/cod.ts';
 import {
@@ -432,7 +432,11 @@ serve(async (req) => {
       const { error: codUpdateError } = await supabaseService
         .from('orders')
         .update({
-          ...COD_ORDER_CONFIRMATION_UPDATE,
+          ...buildCodOrderConfirmationUpdate({
+            subtotalCents,
+            discountAmountCents,
+            totalAmountCents,
+          }),
           ...(checkoutSessionId
             ? { checkout_session_id: checkoutSessionId }
             : {}),
