@@ -11,7 +11,7 @@ import {
   Truck,
   CheckCircle,
   AlertTriangle,
-  Eye,
+  ZoomIn,
   ChevronLeft,
   ChevronRight,
   Copy,
@@ -42,6 +42,7 @@ import { toast } from 'sonner';
 import PageFooter from '@/components/PageFooter';
 import SEOHelmet from '@/components/seo/SEOHelmet';
 import { ProductImage } from '@/components/ui/GlobalImage';
+import { ProductGalleryLightbox } from '@/components/product/ProductGalleryLightbox';
 import ProductReviews from '@/components/ProductReviews';
 import { ProductRecommendations } from '@/components/ProductRecommendations';
 import { WishlistButton } from '@/components/ui/WishlistButton';
@@ -453,8 +454,9 @@ const ProductDetail: React.FC = () => {
                   <ProductImage
                     src={product.images[selectedImage]}
                     alt={`${product.name} - ${t('productDetail.images.view')} ${selectedImage + 1} ${t('productDetail.images.of')} ${product.images.length}`}
-                    className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                    className="w-full h-full object-cover cursor-zoom-in transition-transform duration-500 group-hover:scale-105"
                     preload={true}
+                    onClick={() => setShowImageZoom(true)}
                   />
 
                   {/* Image Navigation */}
@@ -481,34 +483,28 @@ const ProductDetail: React.FC = () => {
                     </>
                   )}
 
-                  {/* Zoom Button */}
-                  <Dialog open={showImageZoom} onOpenChange={setShowImageZoom}>
-                    <DialogTrigger asChild>
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        aria-label={t('product.zoomImage', 'Zoom image')}
-                        className="absolute top-4 right-4 bg-background/80 hover:bg-background shadow-lg opacity-0 group-hover:opacity-100 transition-opacity"
-                      >
-                        <Eye className="h-4 w-4" aria-hidden="true" />
-                      </Button>
-                    </DialogTrigger>
-                    <DialogContent className="max-w-4xl">
-                      <DialogHeader className="sr-only">
-                        <DialogTitle>
-                          {product.name} - {t('productDetail.images.enlarged')}
-                        </DialogTitle>
-                        <DialogDescription>
-                          {t('productDetail.images.fullSizeDescription')}
-                        </DialogDescription>
-                      </DialogHeader>
-                      <ProductImage
-                        src={product.images[selectedImage]}
-                        alt={`${product.name} - ${t('productDetail.images.enlarged')}`}
-                        className="w-full h-auto"
-                      />
-                    </DialogContent>
-                  </Dialog>
+                  {/* Open enlarged gallery (always visible on touch screens) */}
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    aria-label={t('productDetail.images.open')}
+                    className="absolute top-4 right-4 h-12 w-12 p-0 bg-background/80 hover:bg-background shadow-lg lg:opacity-0 lg:group-hover:opacity-100 focus-visible:opacity-100 transition-opacity"
+                    onClick={() => setShowImageZoom(true)}
+                  >
+                    <ZoomIn className="h-5 w-5" aria-hidden="true" />
+                  </Button>
+                  <ProductGalleryLightbox
+                    images={product.images}
+                    productName={product.name}
+                    description={
+                      product.short_description ||
+                      product.description?.substring(0, 220)
+                    }
+                    open={showImageZoom}
+                    onOpenChange={setShowImageZoom}
+                    index={selectedImage}
+                    onIndexChange={setSelectedImage}
+                  />
                 </div>
 
                 {/* Image Indicators */}

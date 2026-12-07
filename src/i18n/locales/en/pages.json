@@ -136,7 +136,11 @@
       "viewImage": "View image",
       "thumbnail": "thumbnail",
       "enlarged": "Enlarged view",
-      "fullSizeDescription": "Full size product image"
+      "fullSizeDescription": "Full size product image",
+      "open": "Enlarge photo",
+      "zoomIn": "Zoom in",
+      "zoomOut": "Zoom out",
+      "photoCount": "Photo {{current}} of {{total}}"
     },
     "productInfo": {
       "ariaLabel": "Product information"

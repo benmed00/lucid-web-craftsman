@@ -660,7 +660,11 @@
       "viewImage": "Voir l'image",
       "thumbnail": "miniature",
       "enlarged": "Vue agrandie",
-      "fullSizeDescription": "Image du produit en taille réelle"
+      "fullSizeDescription": "Image du produit en taille réelle",
+      "open": "Agrandir la photo",
+      "zoomIn": "Zoomer",
+      "zoomOut": "Dézoomer",
+      "photoCount": "Photo {{current}} sur {{total}}"
     },
     "productInfo": {
       "ariaLabel": "Informations sur le produit"
