@@ -19,9 +19,8 @@ import { fileURLToPath } from 'node:url';
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const OUTPUT_PATH = resolve(__dirname, '..', 'public', 'sitemap.xml');
 
-// Project canonical domain — pinned so sitemap entries always match the
-// published Lovable host regardless of ambient SITE_URL env vars.
-const BASE_URL = 'https://rif-raw-straw.lovable.app';
+// Keep sitemap URLs on the primary public domain, independently of build time.
+const BASE_URL = 'https://www.rifelegance.com';
 
 const SUPABASE_URL =
   process.env.VITE_SUPABASE_URL ||
@@ -32,8 +31,6 @@ const SUPABASE_ANON_KEY =
   process.env.VITE_SUPABASE_PUBLISHABLE_KEY ||
   process.env.SUPABASE_ANON_KEY ||
   'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InhjdmxpamNoa21oam9uaGZpbGRtIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NDc2MDY3MDEsImV4cCI6MjA2MzE4MjcwMX0.3_FZWbV4qCqs1xQmh0Hws83xQxofSApzVRScSCEi9Pg';
-
-const TODAY = new Date().toISOString();
 
 /**
  * Public, indexable static routes. Mirrors the <Route> table in src/App.tsx.
@@ -105,11 +102,11 @@ async function fetchBlogPosts() {
 }
 
 function toIso(value) {
-  if (!value) return TODAY;
+  if (!value) return undefined;
   try {
     return new Date(value).toISOString();
   } catch {
-    return TODAY;
+    return undefined;
   }
 }
 
@@ -130,7 +127,6 @@ async function main() {
   for (const r of STATIC_ROUTES) {
     entries.push({
       loc: `${BASE_URL}${r.path}`,
-      lastmod: TODAY,
       changefreq: r.changefreq,
       priority: r.priority,
     });
