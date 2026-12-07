@@ -38,23 +38,13 @@ export async function fetchActiveLoyaltyRewards() {
   return data ?? [];
 }
 
-export async function insertLoyaltyRedemption(row: {
-  user_id: string;
-  reward_id: string;
-  points_spent: number;
-  status: string;
-}): Promise<void> {
-  const { error } = await supabase.from('loyalty_redemptions').insert(row);
+/** Redeems a reward for the signed-in user; balance and cost are checked on the server. */
+export async function redeemLoyaltyRewardRpc(
+  rewardId: string
+): Promise<{ success: boolean; error?: string }> {
+  const { data, error } = await supabase.rpc('redeem_loyalty_reward', {
+    p_reward_id: rewardId,
+  });
   if (error) throw error;
-}
-
-export async function addLoyaltyPointsRpc(params: {
-  p_user_id: string;
-  p_points: number;
-  p_source_type: string;
-  p_source_id: string;
-  p_description: string;
-}): Promise<void> {
-  const { error } = await supabase.rpc('add_loyalty_points', params);
-  if (error) throw error;
+  return (data ?? { success: false }) as { success: boolean; error?: string };
 }

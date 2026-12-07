@@ -7,7 +7,7 @@ declare const Deno: { env: { get(key: string): string | undefined } };
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Headers':
-    'authorization, x-client-info, apikey, content-type, x-guest-id, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version',
+    'authorization, x-client-info, apikey, content-type, x-guest-id, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version, x-guest-signature',
 };
 
 const logStep = (step: string, details?: unknown) => {
@@ -65,6 +65,7 @@ const getAccessToken = async (): Promise<string> => {
 interface PayPalCheckoutOrder {
   status?: string;
   purchase_units?: Array<{
+    reference_id?: string;
     amount?: { value?: string };
     payments?: { captures?: Array<{ id?: string }> };
   }>;
@@ -140,13 +141,24 @@ serve(async (req) => {
     if (!order_id) {
       throw new Error('Order ID is required');
     }
+    if (
+      typeof paypal_order_id !== 'string' ||
+      !/^[A-Za-z0-9]{8,40}$/.test(paypal_order_id) ||
+      typeof order_id !== 'string' ||
+      !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(order_id)
+    ) {
+      return new Response(JSON.stringify({ error: 'Invalid request' }), {
+        status: 400,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
+    }
 
     // --- IDEMPOTENCY CHECK: if order is already paid, return success ---
     const { data: existingOrder } = await supabaseService
       .from('orders')
-      .select('status, user_id')
+      .select('status, user_id, payment_reference, amount')
       .eq('id', order_id)
-      .single();
+      .maybeSingle();
 
     if (!existingOrder) {
       throw new Error('Order not found');
@@ -155,6 +167,20 @@ serve(async (req) => {
     // Ownership check for non-internal calls
     const userId = authenticatedUserId;
     if (userId && existingOrder.user_id && existingOrder.user_id !== userId) {
+      return new Response(JSON.stringify({ error: 'Forbidden' }), {
+        status: 403,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
+    }
+
+    // The PayPal order must be the one this store created for this exact order
+    // (stored server-side at checkout). A caller can never pair an order with
+    // some other PayPal payment.
+    if (
+      !existingOrder.payment_reference ||
+      existingOrder.payment_reference !== paypal_order_id
+    ) {
+      logStep('PayPal order does not belong to this order', { order_id });
       return new Response(JSON.stringify({ error: 'Forbidden' }), {
         status: 403,
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },
@@ -215,28 +241,19 @@ serve(async (req) => {
     const paypalAmount = parseFloat(
       paypalOrder.purchase_units?.[0]?.amount?.value || '0'
     );
-    const dbAmountEur =
-      existingOrder.status === 'pending'
-        ? (
-            await supabaseService
-              .from('orders')
-              .select('amount')
-              .eq('id', order_id)
-              .single()
-          ).data?.amount
-        : null;
+    const paypalReference = paypalOrder.purchase_units?.[0]?.reference_id;
+    if (paypalReference !== order_id) {
+      logStep('PayPal reference mismatch', { order_id });
+      return new Response(JSON.stringify({ error: 'Forbidden' }), {
+        status: 403,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
+    }
 
-    if (dbAmountEur !== null) {
-      const expectedEur = dbAmountEur / 100; // DB stores cents
-      if (Math.abs(paypalAmount - expectedEur) > 0.02) {
-        logStep('AMOUNT MISMATCH', {
-          paypal: paypalAmount,
-          expected: expectedEur,
-        });
-        throw new Error(
-          `Payment amount mismatch: PayPal=${paypalAmount}, expected=${expectedEur}`
-        );
-      }
+    const expectedEur = Number(existingOrder.amount ?? 0) / 100; // DB stores cents
+    if (!(expectedEur > 0) || Math.abs(paypalAmount - expectedEur) > 0.02) {
+      logStep('AMOUNT MISMATCH', { paypal: paypalAmount, expected: expectedEur });
+      throw new Error('Payment amount mismatch');
     }
 
     if (paypalOrder.status === 'APPROVED') {
@@ -389,7 +406,7 @@ serve(async (req) => {
     return new Response(
       JSON.stringify({
         success: false,
-        error: err.message,
+        error: 'Payment verification failed',
       }),
       {
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },

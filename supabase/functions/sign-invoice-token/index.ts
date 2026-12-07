@@ -1,3 +1,4 @@
+import { getVerifiedGuestId } from '../_shared/guest-auth.ts';
 /**
  * sign-invoice-token — issues a 30-day HMAC token for invoice access.
  *
@@ -12,7 +13,7 @@ import { signToken } from '../_shared/invoice/token.ts';
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Headers':
-    'authorization, x-client-info, apikey, content-type, x-guest-id',
+    'authorization, x-client-info, apikey, content-type, x-guest-id, x-guest-signature',
   'Access-Control-Allow-Methods': 'POST, OPTIONS',
 };
 
@@ -66,7 +67,7 @@ Deno.serve(async (req) => {
     }
 
     if (!authorized) {
-      const guestId = req.headers.get('x-guest-id');
+      const guestId = await getVerifiedGuestId(req, admin);
       const orderGuestId = jsonToRecord(order.metadata).guest_id;
       if (
         typeof guestId === 'string' &&

@@ -19,6 +19,17 @@ import type { GuestSession } from './useGuestSession';
 
 const GUEST_SESSION_KEY = 'guest_session';
 
+// Server signatures look like "<expiry epoch seconds>.<hex hmac>". A far-future
+// expiry keeps the seeded `expiresAt` as the only thing deciding staleness.
+const sigFor = (label: string): string =>
+  `99999999999.${Array.from(label, (c) => c.charCodeAt(0).toString(16).padStart(2, '0')).join('')}`;
+const SIG = {
+  old: sigFor('old'),
+  fresh: sigFor('new'),
+  valid: sigFor('valid'),
+  noise: sigFor('noise'),
+};
+
 const OLD_GUEST = '11111111-2222-4333-8444-555555555555';
 const NEW_GUEST = '99999999-8888-4777-8666-555555555555';
 const OTHER_GUEST = 'aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee';
@@ -121,11 +132,11 @@ describe('useGuestSession → targeted invalidation on rotation', () => {
 
   it('invalidates only checkout/cart keys tied to the rotated guest_id', async () => {
     // Existing signed session that is expired → triggers rotation path
-    seedExistingSession(OLD_GUEST, 'sig-old', Date.now() - 60_000);
+    seedExistingSession(OLD_GUEST, SIG.old, Date.now() - 60_000);
     rpcMock.mockResolvedValue({
       data: {
         guest_id: NEW_GUEST,
-        signature: 'sig-new',
+        signature: SIG.fresh,
         expires_at: new Date(Date.now() + 24 * 3600_000).toISOString(),
       },
       error: null,
@@ -141,7 +152,7 @@ describe('useGuestSession → targeted invalidation on rotation', () => {
 
     expect(rpcMock).toHaveBeenCalledWith('rotate_guest_token', {
       _old_guest_id: OLD_GUEST,
-      _old_signature: 'sig-old',
+      _old_signature: SIG.old,
     });
 
     const invalidated = invalidatedKeys(client);
@@ -177,7 +188,7 @@ describe('useGuestSession → targeted invalidation on rotation', () => {
     rpcMock.mockResolvedValue({
       data: {
         guest_id: NEW_GUEST,
-        signature: 'sig-new',
+        signature: SIG.fresh,
         expires_at: new Date(Date.now() + 24 * 3600_000).toISOString(),
       },
       error: null,
@@ -266,11 +277,11 @@ describe('integration: useGuestSession + useCheckoutSession share the same rotat
 
   it('rotation in useGuestSession propagates to useCheckoutSession via the guest-session:rotated event without invalidating unrelated caches', async () => {
     // Prime an expired signed session so useGuestSession rotates on mount
-    seedExistingSession(OLD_GUEST, 'sig-old', Date.now() - 60_000);
+    seedExistingSession(OLD_GUEST, SIG.old, Date.now() - 60_000);
     rpcMock.mockResolvedValue({
       data: {
         guest_id: NEW_GUEST,
-        signature: 'sig-new',
+        signature: SIG.fresh,
         expires_at: new Date(Date.now() + 24 * 3600_000).toISOString(),
       },
       error: null,
@@ -294,7 +305,7 @@ describe('integration: useGuestSession + useCheckoutSession share the same rotat
     // rotate_guest_token was called once — no fallback to create_guest_token
     expect(rpcMock).toHaveBeenCalledWith('rotate_guest_token', {
       _old_guest_id: OLD_GUEST,
-      _old_signature: 'sig-old',
+      _old_signature: SIG.old,
     });
     expect(result.current.guest.guestId).toBe(NEW_GUEST);
 
@@ -342,7 +353,7 @@ describe('integration: useGuestSession + useCheckoutSession share the same rotat
     rpcMock.mockResolvedValue({
       data: {
         guest_id: NEW_GUEST,
-        signature: 'sig-new',
+        signature: SIG.fresh,
         expires_at: new Date(Date.now() + 24 * 3600_000).toISOString(),
       },
       error: null,
@@ -417,11 +428,11 @@ describe('integration: sequential guest rotations invalidate the right slice at 
       label: string
     ) => {
       // Prime an expired signed session for `fromGuest` and stub RPC to return `toGuest`
-      seedExistingSession(fromGuest, `sig-${label}`, Date.now() - 60_000);
+      seedExistingSession(fromGuest, sigFor(label), Date.now() - 60_000);
       rpcMock.mockResolvedValue({
         data: {
           guest_id: toGuest,
-          signature: `sig-${label}-new`,
+          signature: sigFor(`${label}-new`),
           expires_at: new Date(Date.now() + 24 * 3600_000).toISOString(),
         },
         error: null,
@@ -518,7 +529,7 @@ describe('integration: sequential guest rotations invalidate the right slice at 
 
   it('no rotation (valid session, guest_id unchanged): zero checkout/cart invalidations, even for pre-seeded old/new guest keys', async () => {
     // Prime a still-valid signed session for GUEST_A — must NOT trigger rotation
-    seedExistingSession(GUEST_A, 'sig-valid', Date.now() + 24 * 3600_000);
+    seedExistingSession(GUEST_A, SIG.valid, Date.now() + 24 * 3600_000);
 
     const client = makeClient();
 
@@ -773,7 +784,7 @@ describe('integration: authenticated user is immune to guest rotation noise', ()
   it('authenticated user: no checkout/cart invalidation even with a signed guest session present and irrelevant rotation events fired', async () => {
     // A signed guest session exists in storage (leftover from before login).
     // Its presence must NOT drag the authenticated user's caches into any refetch.
-    seedExistingSession(NOISE_GUEST_A, 'sig-noise', Date.now() + 24 * 3600_000);
+    seedExistingSession(NOISE_GUEST_A, SIG.noise, Date.now() + 24 * 3600_000);
 
     const client = makeClient();
 

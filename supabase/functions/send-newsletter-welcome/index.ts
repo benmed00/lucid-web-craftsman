@@ -19,7 +19,7 @@ const getFromEmail = (): string => {
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Headers':
-    'authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version',
+    'authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version, x-guest-id, x-guest-signature',
 };
 
 const generateWelcomeHtml = (email: string): string => {
@@ -133,7 +133,7 @@ serve(async (req: Request): Promise<Response> => {
         throw new Error(`Brevo error (${res.status}): ${JSON.stringify(data)}`);
       }
 
-      console.log(`Newsletter welcome email sent to ${email}`, data);
+      console.log('Newsletter welcome email sent');
 
       return new Response(
         JSON.stringify({ success: true, messageId: data.messageId }),

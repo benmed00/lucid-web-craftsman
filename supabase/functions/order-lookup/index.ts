@@ -1,3 +1,4 @@
+import { getVerifiedGuestId } from '../_shared/guest-auth.ts';
 /**
  * order-lookup Edge Function
  *
@@ -41,7 +42,7 @@ type OrderLookupRow = {
 const corsHeaders: Record<string, string> = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Headers':
-    'authorization, x-client-info, apikey, content-type, x-guest-id, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version',
+    'authorization, x-client-info, apikey, content-type, x-guest-id, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version, x-guest-signature',
 };
 
 const logStep = (step: string, details?: unknown) => {
@@ -68,7 +69,7 @@ serve(async (req) => {
   const bearerToken: string | null = authHeader?.startsWith('Bearer ')
     ? authHeader.replace('Bearer ', '')
     : null;
-  const guestId: string | null = req.headers.get('x-guest-id')?.trim() || null;
+  const guestId: string | null = await getVerifiedGuestId(req, supabaseService);
   const isInternalServiceCall: boolean =
     !!bearerToken && bearerToken === serviceRoleKey;
   let requesterUserId: string | null = null;
@@ -121,7 +122,7 @@ serve(async (req) => {
       );
     }
 
-    logStep('Looking up order', { session_id: session_id || null, order_id });
+    logStep('Looking up order', { has_session_id: Boolean(session_id), order_id });
 
     const selectFields: string =
       'id, status, order_status, amount, currency, shipping_address, metadata, created_at, user_id, stripe_session_id, pricing_snapshot, subtotal_amount, discount_amount, shipping_amount, total_amount, order_items (id, product_id, quantity, unit_price, total_price, product_snapshot)';
@@ -241,7 +242,7 @@ serve(async (req) => {
       return buildResponse(byMetadata);
     }
 
-    logStep('Order not found', { session_id });
+    logStep('Order not found', { has_session_id: Boolean(session_id) });
     return new Response(JSON.stringify({ found: false }), {
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       status: 200,

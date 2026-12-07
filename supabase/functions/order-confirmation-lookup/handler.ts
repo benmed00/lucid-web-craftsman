@@ -82,7 +82,7 @@ const RATE_LIMIT_WINDOW_MS = 60_000;
 export const corsHeaders: Record<string, string> = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Headers':
-    'authorization, x-client-info, apikey, content-type',
+    'authorization, x-client-info, apikey, content-type, x-guest-id, x-guest-signature',
 };
 
 // ---------------------------------------------------------------------------

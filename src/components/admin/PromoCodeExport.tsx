@@ -1,3 +1,4 @@
+import { toCsv } from '@/utils/csv';
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Download, Loader2 } from 'lucide-react';
@@ -124,24 +125,7 @@ const PromoCodeExport = ({ coupons }: PromoCodeExportProps) => {
       const allRows = [headers, ...rows, ...summaryRows];
 
       // Convert to CSV string with proper escaping
-      const csvContent = allRows
-        .map((row) =>
-          row
-            .map((cell) => {
-              const cellStr = String(cell ?? '');
-              // Escape quotes and wrap in quotes if contains comma, quote, or newline
-              if (
-                cellStr.includes(',') ||
-                cellStr.includes('"') ||
-                cellStr.includes('\n')
-              ) {
-                return `"${cellStr.replace(/"/g, '""')}"`;
-              }
-              return cellStr;
-            })
-            .join(',')
-        )
-        .join('\n');
+      const csvContent = toCsv(allRows);
 
       // Add BOM for Excel UTF-8 compatibility
       const BOM = '\uFEFF';

@@ -1,3 +1,5 @@
+import { isAllowedAdminRecipient, RECIPIENT_NOT_ALLOWED_MESSAGE } from '../_shared/email-recipient.ts';
+import { maskEmail } from '../_shared/email-safety.ts';
 import { serve } from 'https://deno.land/std@0.190.0/http/server.ts';
 import { createClient, type SupabaseClient } from 'npm:@supabase/supabase-js@2';
 import * as React from 'https://esm.sh/react@18.3.1';
@@ -19,7 +21,7 @@ const FROM_EMAIL = parseFromEmail(Deno.env.get('RESEND_FROM_EMAIL'));
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Headers':
-    'authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version',
+    'authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version, x-guest-id, x-guest-signature',
 };
 
 const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
@@ -127,6 +129,7 @@ const handler = async (req: Request): Promise<Response> => {
     const token = authHeader.replace('Bearer ', '');
     const isInternalCall = token === supabaseServiceKey;
 
+    let callerEmail: string | null = null;
     if (!isInternalCall) {
       const authClient = createClient<Database>(
         supabaseUrl,
@@ -144,6 +147,10 @@ const handler = async (req: Request): Promise<Response> => {
         });
       }
       const userId = claimsData.claims.sub;
+      callerEmail =
+        typeof claimsData.claims.email === 'string'
+          ? claimsData.claims.email
+          : null;
       const { data: isAdmin } = await serviceClient.rpc('is_admin_user', {
         user_uuid: userId,
       });
@@ -160,6 +167,24 @@ const handler = async (req: Request): Promise<Response> => {
 
     logStep('Starting cancellation/refund email send');
     const data: CancellationRequest = await req.json();
+
+    // Admin-triggered sends may only reach the order's customer or the admin's own inbox.
+    if (
+      !isInternalCall &&
+      !(await isAllowedAdminRecipient(serviceClient, {
+        orderId: data?.orderId,
+        recipient: data?.customerEmail,
+        callerEmail,
+      }))
+    ) {
+      return new Response(
+        JSON.stringify({ error: RECIPIENT_NOT_ALLOWED_MESSAGE }),
+        {
+          status: 403,
+          headers: { 'Content-Type': 'application/json', ...corsHeaders },
+        }
+      );
+    }
     const isRefund =
       data.isRefund ??
       (data.refundAmount !== undefined && data.refundAmount > 0);
@@ -238,7 +263,7 @@ const handler = async (req: Request): Promise<Response> => {
       ? `Remboursement de votre commande #${data.orderId.slice(-8).toUpperCase()} 💰`
       : `Annulation de votre commande #${data.orderId.slice(-8).toUpperCase()}`;
 
-    logStep('Sending email via Brevo', { to: data.customerEmail, subject });
+    logStep('Sending email via Brevo', { to: maskEmail(data.customerEmail), subject });
     const emailResult = await sendBrevoEmail(data.customerEmail, subject, html);
     logStep('Email sent successfully', { messageId: emailResult.messageId });
 

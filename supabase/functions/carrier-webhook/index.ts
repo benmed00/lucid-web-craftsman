@@ -4,7 +4,7 @@ import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.57.2';
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Headers':
-    'authorization, x-client-info, apikey, content-type, x-signature, x-webhook-id, x-webhook-timestamp',
+    'authorization, x-client-info, apikey, content-type, x-signature, x-webhook-id, x-webhook-timestamp, x-guest-id, x-guest-signature',
 };
 
 // Helper logging function

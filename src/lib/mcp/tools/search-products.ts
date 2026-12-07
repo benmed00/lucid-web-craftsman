@@ -43,7 +43,17 @@ export default defineTool({
       )
       .eq('is_active', true)
       .limit(limit);
-    if (query) q = q.or(`name.ilike.%${query}%,description.ilike.%${query}%`);
+    // The search text is user input placed inside a filter expression: keep only
+    // letters, digits, spaces and simple punctuation so it can never add filters
+    // or operators (commas, dots, parentheses, quotes, % and * are dropped).
+    const term = (query ?? '')
+      .normalize('NFKC')
+      .replace(/[^\p{L}\p{N}\s'-]/gu, ' ')
+      .replace(/'/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim()
+      .slice(0, 80);
+    if (term) q = q.or(`name.ilike.%${term}%,description.ilike.%${term}%`);
     if (category) q = q.eq('category', category);
     if (max_price) q = q.lte('price', max_price);
     const { data, error } = await q;

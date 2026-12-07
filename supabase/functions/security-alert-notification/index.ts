@@ -1,10 +1,11 @@
+import { escapeHtml } from '../_shared/email-safety.ts';
 import { serve } from 'https://deno.land/std@0.190.0/http/server.ts';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Headers':
-    'authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version',
+    'authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version, x-guest-id, x-guest-signature',
 };
 
 const BREVO_API_KEY = Deno.env.get('BREVO_API_KEY');
@@ -151,15 +152,15 @@ serve(async (req: Request): Promise<Response> => {
               : alert.severity === 'high'
                 ? '#f59e0b'
                 : '#3b82f6'
-          }; text-transform: uppercase; font-size: 12px;">${alert.severity}</span>
+          }; text-transform: uppercase; font-size: 12px;">${escapeHtml(alert.severity)}</span>
           <span style="color: #6b7280; font-size: 12px;">${new Date(alert.created_at).toLocaleString('fr-FR')}</span>
         </div>
-        <h3 style="margin: 0 0 8px; color: #111827; font-size: 16px;">${alert.title}</h3>
-        <p style="margin: 0 0 8px; color: #4b5563; font-size: 14px;">${alert.description}</p>
+        <h3 style="margin: 0 0 8px; color: #111827; font-size: 16px;">${escapeHtml(alert.title)}</h3>
+        <p style="margin: 0 0 8px; color: #4b5563; font-size: 14px;">${escapeHtml(alert.description)}</p>
         <div style="font-size: 12px; color: #6b7280;">
-          <p style="margin: 4px 0;">Type: <code style="background: #e5e7eb; padding: 2px 6px; border-radius: 4px;">${alert.alert_type}</code></p>
-          <p style="margin: 4px 0;">IP: <code style="background: #e5e7eb; padding: 2px 6px; border-radius: 4px;">${alert.source_ip || 'N/A'}</code></p>
-          ${alert.user_id ? `<p style="margin: 4px 0;">User: <code style="background: #e5e7eb; padding: 2px 6px; border-radius: 4px;">${alert.user_id}</code></p>` : ''}
+          <p style="margin: 4px 0;">Type: <code style="background: #e5e7eb; padding: 2px 6px; border-radius: 4px;">${escapeHtml(alert.alert_type)}</code></p>
+          <p style="margin: 4px 0;">IP: <code style="background: #e5e7eb; padding: 2px 6px; border-radius: 4px;">${escapeHtml(alert.source_ip || 'N/A')}</code></p>
+          ${alert.user_id ? `<p style="margin: 4px 0;">User: <code style="background: #e5e7eb; padding: 2px 6px; border-radius: 4px;">${escapeHtml(alert.user_id)}</code></p>` : ''}
         </div>
       </div>`
       )

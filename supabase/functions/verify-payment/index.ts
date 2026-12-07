@@ -1,3 +1,4 @@
+import { getVerifiedGuestId } from '../_shared/guest-auth.ts';
 /**
  * verify-payment Edge Function
  *
@@ -64,7 +65,7 @@ function shippingField(addr: Record<string, Json>, ...keys: string[]): string {
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Headers':
-    'authorization, x-client-info, apikey, content-type, x-guest-id, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version',
+    'authorization, x-client-info, apikey, content-type, x-guest-id, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version, x-guest-signature',
 };
 
 const logStep = (step: string, details?: unknown) => {
@@ -90,7 +91,7 @@ serve(async (req) => {
   const bearerToken = authHeader?.startsWith('Bearer ')
     ? authHeader.replace('Bearer ', '')
     : null;
-  const guestId = req.headers.get('x-guest-id')?.trim() || null;
+  const guestId = await getVerifiedGuestId(req, supabaseService);
   const isInternalServiceCall = !!bearerToken && bearerToken === serviceRoleKey;
 
   // Get authenticated user

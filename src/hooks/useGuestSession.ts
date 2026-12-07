@@ -42,12 +42,24 @@ function generateUUID(): string {
   if (typeof crypto !== 'undefined' && crypto.randomUUID) {
     return crypto.randomUUID();
   }
-  // Fallback for older browsers
-  return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => {
-    const r = (Math.random() * 16) | 0;
-    const v = c === 'x' ? r : (r & 0x3) | 0x8;
-    return v.toString(16);
-  });
+  // Fallback for older browsers: still cryptographically random (never Math.random)
+  const bytes = new Uint8Array(16);
+  crypto.getRandomValues(bytes);
+  bytes[6] = (bytes[6] & 0x0f) | 0x40;
+  bytes[8] = (bytes[8] & 0x3f) | 0x80;
+  const hex = Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
+  return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
+}
+
+/**
+ * Server signatures look like "<expiry epoch seconds>.<hmac>". Returns the
+ * expiry in ms, or undefined for unsigned / legacy signatures (which the
+ * server no longer accepts).
+ */
+export function signatureExpiryMs(signature?: string): number | undefined {
+  if (!signature) return undefined;
+  const match = /^(\d{1,12})\.[0-9a-f]+$/.exec(signature);
+  return match ? Number(match[1]) * 1000 : undefined;
 }
 
 /**
@@ -151,7 +163,9 @@ export function useGuestSession() {
       return {
         guestId: td?.guest_id ?? generateUUID(),
         signature: td?.signature,
-        expiresAt: Number.isFinite(expiresAtMs) ? expiresAtMs : undefined,
+        expiresAt: Number.isFinite(expiresAtMs)
+          ? expiresAtMs
+          : signatureExpiryMs(td?.signature),
       };
     };
 
@@ -205,17 +219,22 @@ export function useGuestSession() {
       });
 
       const now = Date.now();
-      const isExpired =
-        stored?.signature &&
-        typeof stored.expiresAt === 'number' &&
-        stored.expiresAt - EXPIRY_SKEW_MS <= now;
+      // Only server-signed sessions give access to guest data; unsigned or
+      // legacy-signed sessions are replaced by a fresh signed token.
+      const signedUntil = signatureExpiryMs(stored?.signature);
+      const isSigned = Boolean(stored?.guestId && signedUntil);
+      const expiresAt = Math.min(
+        signedUntil ?? Infinity,
+        typeof stored?.expiresAt === 'number' ? stored.expiresAt : Infinity
+      );
+      const isExpired = isSigned && expiresAt - EXPIRY_SKEW_MS <= now;
 
-      if (stored && stored.guestId && !isExpired) {
+      if (stored && isSigned && !isExpired) {
         persist({ ...stored, device: createDeviceMetadata() });
       } else {
         // Prefer rotation (migrates existing checkout_sessions atomically);
         // fall back to a fresh token when no prior signed session exists.
-        const canRotate = Boolean(stored?.guestId && stored?.signature);
+        const canRotate = isSigned;
         const token = canRotate
           ? await rotateToken(stored!.guestId, stored!.signature!)
           : await mintNewToken();

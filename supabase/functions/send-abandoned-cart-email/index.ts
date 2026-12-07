@@ -2,6 +2,8 @@ import { serve } from 'https://deno.land/std@0.190.0/http/server.ts';
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import type { Database, Json } from '../_shared/database.types.ts';
 import { jsonToRecord } from '../_shared/json-helpers.ts';
+import { requireAdminOrService } from '../_shared/require-admin.ts';
+import { escapeHtml, maskEmail } from '../_shared/email-safety.ts';
 
 const FROM_NAME = 'Rif Straw';
 const FROM_EMAIL_FALLBACK = 'contact@rif-elegance.com';
@@ -21,7 +23,7 @@ const getFromEmail = (): string => {
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Headers':
-    'authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version',
+    'authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version, x-guest-id, x-guest-signature',
 };
 
 const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
@@ -85,15 +87,16 @@ const generateAbandonedCartHtml = (
   _sessionId: string
 ): string => {
   const siteUrl = getSiteUrl();
-  const firstName =
-    personalInfo?.firstName || personalInfo?.first_name || 'Client';
+  const firstName = escapeHtml(
+    (personalInfo?.firstName || personalInfo?.first_name || 'Client').slice(0, 80)
+  );
   const itemsHtml = (items || [])
     .slice(0, 5)
     .map(
       (item) => `
       <tr>
         <td style="padding:8px 0;border-bottom:1px solid #e5e7eb;font-size:14px;color:#374151;">
-          ${item.displayName} × ${item.quantity}
+          ${escapeHtml(item.displayName.slice(0, 120))} × ${Math.max(1, Math.floor(item.quantity))}
         </td>
         <td style="padding:8px 0;border-bottom:1px solid #e5e7eb;font-size:14px;color:#374151;text-align:right;">
           ${item.price.toFixed(2)} €
@@ -162,6 +165,15 @@ serve(async (req: Request): Promise<Response> => {
   }
 
   try {
+    // Reminders go to customers: only the store's scheduler or an active admin may trigger them.
+    const auth = await requireAdminOrService(req);
+    if (!auth.ok) {
+      return new Response(JSON.stringify({ error: 'Unauthorized' }), {
+        status: auth.status,
+        headers: { 'Content-Type': 'application/json', ...corsHeaders },
+      });
+    }
+
     const BREVO_API_KEY = Deno.env.get('BREVO_API_KEY');
     if (!BREVO_API_KEY) {
       return new Response(
@@ -200,8 +212,8 @@ serve(async (req: Request): Promise<Response> => {
 
     for (const session of sessions || []) {
       const personalInfo = parsePersonalInfo(session.personal_info);
-      const email = personalInfo?.email;
-      if (!email) continue;
+      const email = personalInfo?.email?.trim();
+      if (!email || email.length > 254 || !/^[^\s@<>,;]+@[^\s@<>,;]+\.[^\s@<>,;]+$/.test(email)) continue;
 
       // Check if we already sent an abandoned cart email for this session
       const { data: existingLog } = await supabase
@@ -213,7 +225,7 @@ serve(async (req: Request): Promise<Response> => {
         .limit(1);
 
       if (existingLog && existingLog.length > 0) {
-        console.log(`Already emailed ${email} for abandoned cart, skipping`);
+        console.log(`Already emailed ${maskEmail(email)} for abandoned cart, skipping`);
         continue;
       }
 
@@ -236,7 +248,7 @@ serve(async (req: Request): Promise<Response> => {
           },
           body: JSON.stringify({
             sender: { name: FROM_NAME, email: FROM_EMAIL },
-            to: [{ email, name: personalInfo?.firstName || '' }],
+            to: [{ email, name: (personalInfo?.firstName || '').replace(/[\r\n<>"]/g, '').slice(0, 80) }],
             subject: 'Votre panier vous attend ! 🧺',
             htmlContent,
           }),
@@ -270,17 +282,16 @@ serve(async (req: Request): Promise<Response> => {
           })
           .eq('id', session.id);
 
-        results.push({ session_id: session.id, email, status: 'sent' });
-        console.log(`Abandoned cart email sent to ${email}`);
+        results.push({ session_id: session.id, email: maskEmail(email), status: 'sent' });
+        console.log(`Abandoned cart email sent to ${maskEmail(email)}`);
       } catch (emailError: unknown) {
         const em =
           emailError instanceof Error ? emailError.message : String(emailError);
-        console.error(`Failed to send to ${email}:`, em);
+        console.error(`Failed to send to ${maskEmail(email)}:`, em);
         results.push({
           session_id: session.id,
-          email,
+          email: maskEmail(email),
           status: 'failed',
-          error: em,
         });
       }
     }
@@ -294,8 +305,7 @@ serve(async (req: Request): Promise<Response> => {
     );
   } catch (error: unknown) {
     console.error('Error in send-abandoned-cart-email:', error);
-    const msg = error instanceof Error ? error.message : String(error);
-    return new Response(JSON.stringify({ success: false, error: msg }), {
+    return new Response(JSON.stringify({ success: false, error: 'Internal error' }), {
       status: 500,
       headers: { 'Content-Type': 'application/json', ...corsHeaders },
     });

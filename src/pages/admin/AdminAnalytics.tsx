@@ -1,3 +1,4 @@
+import { toCsv } from '@/utils/csv';
 import { useState, useEffect } from 'react';
 import {
   Card,
@@ -409,23 +410,7 @@ const AdminAnalytics = () => {
       ];
 
       // Convert to CSV
-      const csvContent = allRows
-        .map((row) =>
-          row
-            .map((cell) => {
-              const cellStr = String(cell ?? '');
-              if (
-                cellStr.includes(',') ||
-                cellStr.includes('"') ||
-                cellStr.includes('\n')
-              ) {
-                return `"${cellStr.replace(/"/g, '""')}"`;
-              }
-              return cellStr;
-            })
-            .join(',')
-        )
-        .join('\n');
+      const csvContent = toCsv(allRows);
 
       // Add BOM for Excel UTF-8 compatibility
       const BOM = '\uFEFF';

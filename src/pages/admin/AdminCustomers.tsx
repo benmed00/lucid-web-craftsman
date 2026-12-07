@@ -1,3 +1,4 @@
+import { toCsv } from '@/utils/csv';
 import { useState, useEffect, useMemo, useCallback } from 'react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -521,9 +522,7 @@ const AdminCustomers = () => {
       c.status,
       format(new Date(c.created_at), 'yyyy-MM-dd'),
     ]);
-    const csv = [headers, ...rows]
-      .map((r) => r.map((v) => `"${v}"`).join(','))
-      .join('\n');
+    const csv = toCsv([headers, ...rows]);
     const blob = new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');

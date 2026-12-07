@@ -3418,28 +3418,17 @@ export type Database = {
         }
         Returns: undefined
       }
-      add_loyalty_points:
-        | {
-            Args: {
-              p_description?: string
-              p_points: number
-              p_source_id?: string
-              p_source_type: string
-              p_user_id: string
-            }
-            Returns: undefined
-          }
-        | {
-            Args: {
-              description?: string
-              points: number
-              source_id?: string
-              source_type: string
-              transaction_type: string
-              user_uuid: string
-            }
-            Returns: undefined
-          }
+      add_loyalty_points: {
+        Args: {
+          description?: string
+          points: number
+          source_id?: string
+          source_type: string
+          transaction_type: string
+          user_uuid: string
+        }
+        Returns: undefined
+      }
       anonymize_sensitive_data: { Args: { input_data: Json }; Returns: Json }
       archive_old_payment_data: {
         Args: Record<PropertyKey, never>
@@ -3746,6 +3735,7 @@ export type Database = {
           severity: string
         }[]
       }
+      redeem_loyalty_reward: { Args: { p_reward_id: string }; Returns: Json }
       resolve_order_anomaly: {
         Args: {
           p_anomaly_id: string

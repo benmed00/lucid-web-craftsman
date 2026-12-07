@@ -18,12 +18,11 @@ import {
   Sparkles,
 } from 'lucide-react';
 import {
-  addLoyaltyPointsRpc,
+  redeemLoyaltyRewardRpc,
   fetchActiveLoyaltyRewards,
   fetchLoyaltyPointsRow,
   fetchLoyaltyTransactions,
   initLoyaltyAccountRpc,
-  insertLoyaltyRedemption,
 } from '@/services/loyaltyApi';
 import { toast } from 'sonner';
 import { format } from 'date-fns';
@@ -153,20 +152,15 @@ export function LoyaltyProgram({ user }: LoyaltyProgramProps) {
 
     setIsRedeeming(reward.id);
     try {
-      await insertLoyaltyRedemption({
-        user_id: user.id,
-        reward_id: reward.id,
-        points_spent: reward.points_cost,
-        status: 'pending',
-      });
-
-      await addLoyaltyPointsRpc({
-        p_user_id: user.id,
-        p_points: -reward.points_cost,
-        p_source_type: 'redemption',
-        p_source_id: reward.id,
-        p_description: `Échange: ${reward.name}`,
-      });
+      const result = await redeemLoyaltyRewardRpc(reward.id);
+      if (!result.success) {
+        toast.error(
+          result.error === 'INSUFFICIENT_POINTS'
+            ? 'Points insuffisants pour cette récompense'
+            : "Cette récompense n'est plus disponible"
+        );
+        return;
+      }
 
       toast.success(`Récompense "${reward.name}" échangée avec succès!`);
       // Invalidate cache so data refreshes

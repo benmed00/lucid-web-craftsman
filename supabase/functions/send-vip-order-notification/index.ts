@@ -1,3 +1,4 @@
+import { escapeHtml, maskEmail } from '../_shared/email-safety.ts';
 import { serve } from 'https://deno.land/std@0.190.0/http/server.ts';
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import type { Database, Json } from '../_shared/database.types.ts';
@@ -32,7 +33,7 @@ const supabaseServiceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Headers':
-    'authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version',
+    'authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version, x-guest-id, x-guest-signature',
 };
 
 interface VipOrderPayload {
@@ -128,7 +129,10 @@ const handler = async (req: Request): Promise<Response> => {
     }
 
     const payload: VipOrderPayload = await req.json();
-    console.log('Processing VIP order notification:', payload);
+    console.log('Processing VIP order notification', {
+      order_id: payload?.order_id,
+      customer_email: maskEmail(payload?.customer_email),
+    });
 
     // Idempotency check
     const { data: existingLog } = await supabase
@@ -158,9 +162,9 @@ const handler = async (req: Request): Promise<Response> => {
 
     const vipEmail = vipDestinationEmail(settingsData?.setting_value ?? null);
 
-    const orderNumber = payload.order_id.slice(-8);
-    const formattedTotal = `${payload.order_total.toFixed(2)} €`;
-    const formattedThreshold = `${payload.threshold.toFixed(2)} €`;
+    const orderNumber = String(payload.order_id).slice(-8).replace(/[^A-Za-z0-9-]/g, '');
+    const formattedTotal = `${(Number(payload.order_total) || 0).toFixed(2)} €`;
+    const formattedThreshold = `${(Number(payload.threshold) || 0).toFixed(2)} €`;
 
     const emailHtml = `<div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px;">
         <div style="text-align: center; margin-bottom: 30px; background: linear-gradient(135deg, #FFD700 0%, #FFA500 100%); padding: 20px; border-radius: 12px;">
@@ -169,9 +173,9 @@ const handler = async (req: Request): Promise<Response> => {
         <div style="background: #f9f9f9; padding: 20px; border-radius: 8px; margin: 20px 0; border-left: 4px solid #FFD700;">
           <h3 style="margin-top: 0;">Détails</h3>
           <table style="width: 100%; border-collapse: collapse;">
-            <tr><td style="padding: 8px 0;"><strong>Numéro:</strong></td><td>#${orderNumber}</td></tr>
-            <tr><td style="padding: 8px 0;"><strong>Client:</strong></td><td>${payload.customer_name}</td></tr>
-            <tr><td style="padding: 8px 0;"><strong>Email:</strong></td><td>${payload.customer_email}</td></tr>
+            <tr><td style="padding: 8px 0;"><strong>Numéro:</strong></td><td>#${escapeHtml(orderNumber)}</td></tr>
+            <tr><td style="padding: 8px 0;"><strong>Client:</strong></td><td>${escapeHtml(String(payload.customer_name ?? '').slice(0, 200))}</td></tr>
+            <tr><td style="padding: 8px 0;"><strong>Email:</strong></td><td>${escapeHtml(String(payload.customer_email ?? '').slice(0, 254))}</td></tr>
             <tr><td style="padding: 8px 0;"><strong>Montant:</strong></td><td style="font-weight: bold; color: #2c5530;">${formattedTotal}</td></tr>
             <tr><td style="padding: 8px 0;"><strong>Seuil VIP:</strong></td><td>${formattedThreshold}</td></tr>
           </table>
@@ -186,7 +190,7 @@ const handler = async (req: Request): Promise<Response> => {
       `🌟 Commande VIP #${orderNumber} - ${formattedTotal}`,
       emailHtml
     );
-    console.log('VIP notification sent:', emailResult);
+    console.log('VIP notification sent');
 
     // Log to email_logs for traceability
     await supabase.from('email_logs').insert({

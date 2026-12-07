@@ -43,7 +43,7 @@ export const CHECKOUT_VALIDATION_ERROR_PREFIX: string =
 export const corsHeaders: Record<string, string> = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Headers':
-    'authorization, x-client-info, apikey, content-type, x-csrf-token, x-csrf-nonce, x-csrf-hash, x-guest-id, x-checkout-session-id, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version',
+    'authorization, x-client-info, apikey, content-type, x-csrf-token, x-csrf-nonce, x-csrf-hash, x-guest-id, x-checkout-session-id, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version, x-guest-signature',
   'Access-Control-Allow-Methods': 'POST, OPTIONS',
 };
 
@@ -138,6 +138,15 @@ function isPrivateLanHttpOrigin(origin: string): boolean {
 }
 
 /** Parses `CHECKOUT_EXTRA_ORIGINS` each call so tests and deploy config can rely on current env. */
+/**
+ * Local / LAN http origins are only accepted when the deployment opts in with
+ * `CHECKOUT_ALLOW_LOCAL_ORIGINS=true` (developer setups). Production never
+ * sends shoppers back to a localhost or private-network address.
+ */
+function localOriginsAllowed(): boolean {
+  return Deno.env.get('CHECKOUT_ALLOW_LOCAL_ORIGINS') === 'true';
+}
+
 function checkoutExtraOriginsFromEnv(): string[] {
   const raw: string | undefined = Deno.env
     .get('CHECKOUT_EXTRA_ORIGINS')
@@ -160,8 +169,8 @@ function checkoutExtraOriginsFromEnv(): string[] {
 function isAllowedCheckoutOrigin(candidate: string): boolean {
   return (
     _ALLOWED_ORIGINS.includes(candidate) ||
-    isLocalDevOrigin(candidate) ||
-    isPrivateLanHttpOrigin(candidate) ||
+    (localOriginsAllowed() && isLocalDevOrigin(candidate)) ||
+    (localOriginsAllowed() && isPrivateLanHttpOrigin(candidate)) ||
     checkoutExtraOriginsFromEnv().includes(candidate)
   );
 }

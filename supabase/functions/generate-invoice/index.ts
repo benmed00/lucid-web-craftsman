@@ -1,3 +1,4 @@
+import { getVerifiedGuestId } from '../_shared/guest-auth.ts';
 /**
  * generate-invoice — Backend-driven, deterministic invoice generation.
  *
@@ -21,7 +22,7 @@ import { resolveCustomerEmail } from '../_shared/order-response-whitelists.ts';
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Headers':
-    'authorization, x-client-info, apikey, content-type, x-guest-id',
+    'authorization, x-client-info, apikey, content-type, x-guest-id, x-guest-signature',
   'Access-Control-Allow-Methods': 'POST, OPTIONS',
 };
 
@@ -143,7 +144,7 @@ async function authorize(
   }
 
   // 3) Guest header match
-  const guestId = req.headers.get('x-guest-id');
+  const guestId = await getVerifiedGuestId(req, admin);
   if (guestId) {
     const { data: order } = await admin
       .from('orders')
@@ -334,7 +335,7 @@ Deno.serve(async (req) => {
   const startedAt = Date.now();
   console.log('[generate-invoice][req]', reqId, 'incoming', {
     method: req.method,
-    url: req.url,
+    path: new URL(req.url).pathname, // never log the query string (may carry tokens or emails)
     hasAuth: !!req.headers.get('Authorization'),
     hasApikey: !!req.headers.get('apikey'),
     hasGuest: !!req.headers.get('x-guest-id'),

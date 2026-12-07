@@ -4,7 +4,7 @@ import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Headers':
-    'authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version',
+    'authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version, x-guest-id, x-guest-signature',
 };
 
 const BREVO_API_KEY = Deno.env.get('BREVO_API_KEY');
@@ -129,18 +129,29 @@ const handler = async (req: Request): Promise<Response> => {
       );
     }
 
-    let config: AlertConfig = {
+    // The recipient is fixed on the server; the request may only tune the two thresholds.
+    const config: AlertConfig = {
       days_before_expiry: 3,
       usage_threshold_percent: 80,
-      admin_email: 'admin@douar-artisan.com',
+      admin_email: Deno.env.get('ADMIN_EMAIL') || 'admin@douar-artisan.com',
     };
 
     if (req.method === 'POST') {
-      const body = await req.json();
-      config = { ...config, ...body };
+      const body = await req.json().catch(() => ({}));
+      const days = Number(body?.days_before_expiry);
+      const pct = Number(body?.usage_threshold_percent);
+      if (Number.isInteger(days) && days >= 1 && days <= 90) {
+        config.days_before_expiry = days;
+      }
+      if (Number.isFinite(pct) && pct >= 1 && pct <= 100) {
+        config.usage_threshold_percent = pct;
+      }
     }
 
-    console.log('Using config:', config);
+    console.log('Using config:', {
+      days_before_expiry: config.days_before_expiry,
+      usage_threshold_percent: config.usage_threshold_percent,
+    });
 
     const { data: coupons, error: fetchError } = await supabase
       .from('discount_coupons')
@@ -252,7 +263,10 @@ const handler = async (req: Request): Promise<Response> => {
       new_values: {
         expiring_count: expiringCoupons.length,
         near_limit_count: nearLimitCoupons.length,
-        config,
+        config: {
+          days_before_expiry: config.days_before_expiry,
+          usage_threshold_percent: config.usage_threshold_percent,
+        },
       },
     });
 

@@ -61,6 +61,15 @@ function isPrivateLanHttpOrigin(origin: string): boolean {
   }
 }
 
+/**
+ * Local / LAN http origins are only accepted when the deployment opts in with
+ * `CHECKOUT_ALLOW_LOCAL_ORIGINS=true` (developer setups). Production never
+ * sends shoppers back to a localhost or private-network address.
+ */
+function localOriginsAllowed(): boolean {
+  return Deno.env.get('CHECKOUT_ALLOW_LOCAL_ORIGINS') === 'true';
+}
+
 function checkoutExtraOriginsFromEnv(): string[] {
   const raw = Deno.env.get('CHECKOUT_EXTRA_ORIGINS')?.trim();
   if (!raw) return [];
@@ -83,8 +92,8 @@ export function getValidOrigin(req: Request): string {
   if (
     candidate &&
     (ALLOWED_ORIGINS.includes(candidate) ||
-      isLocalDevOrigin(candidate) ||
-      isPrivateLanHttpOrigin(candidate) ||
+      (localOriginsAllowed() && isLocalDevOrigin(candidate)) ||
+      (localOriginsAllowed() && isPrivateLanHttpOrigin(candidate)) ||
       checkoutExtraOriginsFromEnv().includes(candidate))
   ) {
     return candidate;

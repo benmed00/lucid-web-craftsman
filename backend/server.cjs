@@ -167,10 +167,12 @@ app.use((req, res, next) => {
   requestCount++;
   const start = Date.now();
   res.on('finish', () => {
-    log('info', `${req.method} ${req.originalUrl} ${res.statusCode}`, {
+    // Log the path only: query strings can carry emails or tokens.
+    const pathOnly = req.path || req.originalUrl.split('?')[0];
+    log('info', `${req.method} ${pathOnly} ${res.statusCode}`, {
       requestId: req.id,
       method: req.method,
-      path: req.originalUrl,
+      path: pathOnly,
       status: res.statusCode,
       durationMs: Date.now() - start,
     });
@@ -567,7 +569,7 @@ const buildDashboardHtml = () => {
         items.length === 0
           ? '—'
           : items
-              .map((i) => `${escapeHtml(i.name || i.productId || '?')} × ${i.quantity ?? 1}`)
+              .map((i) => `${escapeHtml(i.name || i.productId || '?')} × ${escapeHtml(String(i.quantity ?? 1))}`)
               .join(', ');
       return `<tr><td><code>${escapeHtml(o.id)}</code></td><td><span class="pill pill-${escapeHtml(o.status || 'unknown')}">${escapeHtml(o.status || '—')}</span></td><td class="muted">${escapeHtml(o.createdAt || '')}</td><td>${summary}</td><td>${o.total != null ? escapeHtml(String(o.total)) : '—'}</td></tr>`;
     })

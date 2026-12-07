@@ -1,5 +1,6 @@
 // File_name: src/App.tsx
 
+import { RequireSuperAdmin } from './components/admin/RequireSuperAdmin';
 import {
   BrowserRouter,
   Route,
@@ -653,9 +654,11 @@ const App = () => {
                         <Route
                           path="error-reports"
                           element={
-                            <Suspense fallback={<PageLoadingFallback />}>
-                              <AdminErrorReports />
-                            </Suspense>
+                            <RequireSuperAdmin>
+                              <Suspense fallback={<PageLoadingFallback />}>
+                                <AdminErrorReports />
+                              </Suspense>
+                            </RequireSuperAdmin>
                           }
                         />
                         <Route
@@ -722,9 +725,11 @@ const App = () => {
                         <Route
                           path="settings"
                           element={
-                            <Suspense fallback={<PageLoadingFallback />}>
-                              <AdminSettings />
-                            </Suspense>
+                            <RequireSuperAdmin>
+                              <Suspense fallback={<PageLoadingFallback />}>
+                                <AdminSettings />
+                              </Suspense>
+                            </RequireSuperAdmin>
                           }
                         />
                       </Route>

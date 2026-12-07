@@ -1,3 +1,5 @@
+import { isAllowedAdminRecipient, RECIPIENT_NOT_ALLOWED_MESSAGE } from '../_shared/email-recipient.ts';
+import { maskEmail } from '../_shared/email-safety.ts';
 import { serve } from 'https://deno.land/std@0.190.0/http/server.ts';
 import { createClient, type SupabaseClient } from 'npm:@supabase/supabase-js@2';
 import { buildOrderConfirmationHtml } from './_templates/order-confirmation.ts';
@@ -25,7 +27,7 @@ const FROM_EMAIL = parseFromEmail(Deno.env.get('RESEND_FROM_EMAIL'));
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Headers':
-    'authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version',
+    'authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version, x-guest-id, x-guest-signature',
 };
 
 const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
@@ -144,6 +146,7 @@ const handler = async (req: Request): Promise<Response> => {
     const serviceRoleKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
     const isInternalCall = token === serviceRoleKey;
 
+    let callerEmail: string | null = null;
     if (!isInternalCall) {
       const authClient = createClient(
         supabaseUrl,
@@ -159,6 +162,10 @@ const handler = async (req: Request): Promise<Response> => {
         });
       }
       const userId = claimsData.claims.sub;
+      callerEmail =
+        typeof claimsData.claims.email === 'string'
+          ? claimsData.claims.email
+          : null;
       const { data: isAdmin } = await serviceClient.rpc('is_admin_user', {
         user_uuid: userId,
       });
@@ -175,6 +182,24 @@ const handler = async (req: Request): Promise<Response> => {
 
     logStep('Starting order confirmation email send');
     data = await req.json();
+
+    // Admin-triggered sends may only reach the order's customer or the admin's own inbox.
+    if (
+      !isInternalCall &&
+      !(await isAllowedAdminRecipient(serviceClient, {
+        orderId: data?.orderId,
+        recipient: data?.customerEmail,
+        callerEmail,
+      }))
+    ) {
+      return new Response(
+        JSON.stringify({ error: RECIPIENT_NOT_ALLOWED_MESSAGE }),
+        {
+          status: 403,
+          headers: { 'Content-Type': 'application/json', ...corsHeaders },
+        }
+      );
+    }
 
     if (!data!.orderId || !data!.customerEmail || !data!.customerName) {
       throw new Error(
@@ -372,7 +397,7 @@ const handler = async (req: Request): Promise<Response> => {
     }
 
     const subject = `Confirmation de commande #${data!.orderId.slice(-8).toUpperCase()} - Rif Raw Straw`;
-    logStep('Sending email via Brevo', { to: data!.customerEmail });
+    logStep('Sending email via Brevo', { to: maskEmail(data!.customerEmail) });
     let emailResult: { messageId?: string };
     try {
       emailResult = await sendBrevoEmail(data!.customerEmail, subject, html);

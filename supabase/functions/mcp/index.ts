@@ -33,7 +33,8 @@ var search_products_default = defineTool({
     let q = supabase.from("products").select(
       "id, slug, name, price, category, short_description, stock_quantity, is_available, images"
     ).eq("is_active", true).limit(limit);
-    if (query) q = q.or(`name.ilike.%${query}%,description.ilike.%${query}%`);
+    const term = (query ?? "").normalize("NFKC").replace(/[^\p{L}\p{N}\s'-]/gu, " ").replace(/'/g, " ").replace(/\s+/g, " ").trim().slice(0, 80);
+    if (term) q = q.or(`name.ilike.%${term}%,description.ilike.%${term}%`);
     if (category) q = q.eq("category", category);
     if (max_price) q = q.lte("price", max_price);
     const { data, error } = await q;

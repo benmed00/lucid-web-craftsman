@@ -120,8 +120,8 @@ async function sendContactNotificationEmail(params: {
     <tr><td style="padding:4px 12px 4px 0;font-weight:600;vertical-align:top;">Subject</td><td>${sanitized.subject}</td></tr>
   </table>
   <p style="font-weight:600;margin:16px 0 8px;">Message</p>
-  <pre style="white-space:pre-wrap;background:#f4f4f5;padding:12px;border-radius:8px;font-size:14px;">${sanitized.message}</pre>
-  <p style="font-size:12px;color:#666;margin-top:24px;">IP: ${ip_address}</p>
+  <pre style="white-space:pre-wrap;background:#f4f4f5;padding:12px;border-radius:8px;font-size:14px;">${htmlEscape(sanitized.message)}</pre>
+  <p style="font-size:12px;color:#666;margin-top:24px;">IP: ${htmlEscape(String(ip_address ?? ''))}</p>
 </body></html>`;
 
   const controller = new AbortController();
@@ -159,7 +159,7 @@ async function sendContactNotificationEmail(params: {
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Headers':
-    'authorization, x-client-info, apikey, content-type',
+    'authorization, x-client-info, apikey, content-type, x-guest-id, x-guest-signature',
 };
 
 // Input validation functions

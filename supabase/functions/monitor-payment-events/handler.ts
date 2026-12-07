@@ -64,7 +64,7 @@ const MAX_WINDOW_MINUTES = 10_080; // 7 days
 export const corsHeaders: Record<string, string> = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Headers':
-    'authorization, x-client-info, apikey, content-type, x-monitor-token',
+    'authorization, x-client-info, apikey, content-type, x-monitor-token, x-guest-id, x-guest-signature',
   'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
 };
 
