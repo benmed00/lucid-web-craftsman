@@ -801,6 +801,9 @@
     "orderNumber": "Order #{{id}}",
     "articles": "{{count}} item(s)",
     "viewDetails": "View Details",
+    "viewConfirmation": "View confirmation",
+    "signIn": "Sign in",
+    "profile": "My profile",
     "status": {
       "pending": "Pending",
       "paid": "Paid",

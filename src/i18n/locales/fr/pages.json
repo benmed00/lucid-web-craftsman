@@ -802,6 +802,9 @@
     "orderNumber": "Commande #{{id}}",
     "articles": "{{count}} article(s)",
     "viewDetails": "Voir le détail",
+    "viewConfirmation": "Voir la confirmation",
+    "signIn": "Se connecter",
+    "profile": "Mon profil",
     "status": {
       "pending": "En attente",
       "paid": "Payée",
