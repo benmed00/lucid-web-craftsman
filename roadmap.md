@@ -17,4 +17,5 @@
 - [ ] Désactiver le blocage des adresses IP inconnues dans Brevo — la page de sécurité exige une connexion au compte ; l’API ne propose pas ce réglage.
 - [x] Envoyer un message de test depuis /contact.
 - [x] Vérifier son enregistrement avec le statut « new ».
-- [ ] Vérifier sa réception dans l’interface admin — aucun écran de messages n’existe ; ajout proposé au propriétaire.
+- [x] Ajouter l’écran admin des messages avec liste masquée, détail audité et changement de statut super-admin.
+- [ ] Vérifier sa réception dans l’interface admin avec une session administrateur réelle — accès indisponible pour ce Supabase externe.

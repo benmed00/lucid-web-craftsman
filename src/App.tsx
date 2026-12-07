@@ -142,6 +142,9 @@ const AdminProducts = lazy(() => import('./pages/admin/AdminProducts'));
 const AdminOrders = lazy(() => import('./pages/admin/AdminOrders'));
 const AdminSettings = lazy(() => import('./pages/admin/AdminSettings'));
 const AdminCustomers = lazy(() => import('./pages/admin/AdminCustomers'));
+const AdminContactMessages = lazy(
+  () => import('./pages/admin/AdminContactMessages')
+);
 const AdminAnalytics = lazy(() => import('./pages/admin/AdminAnalytics'));
 const AdminInventory = lazy(() => import('./pages/admin/AdminInventory'));
 const AdminMarketing = lazy(() => import('./pages/admin/AdminMarketing'));
@@ -268,18 +271,9 @@ const App = () => {
                       {/* Critical route loaded immediately */}
                       <Route path="/" element={<Index />} />
                       {/* Common alias — landing is `/`, not `/home` (paths are case-sensitive) */}
-                      <Route
-                        path="/home"
-                        element={<AliasRedirect to="/" />}
-                      />
-                      <Route
-                        path="/Home"
-                        element={<AliasRedirect to="/" />}
-                      />
-                      <Route
-                        path="/HOME"
-                        element={<AliasRedirect to="/" />}
-                      />
+                      <Route path="/home" element={<AliasRedirect to="/" />} />
+                      <Route path="/Home" element={<AliasRedirect to="/" />} />
+                      <Route path="/HOME" element={<AliasRedirect to="/" />} />
                       <Route
                         path="/products"
                         element={
@@ -544,8 +538,6 @@ const App = () => {
                         }
                       />
 
-
-
                       {/* Admin routes with lazy loading */}
                       <Route
                         path="/admin/login"
@@ -623,6 +615,14 @@ const App = () => {
                           element={
                             <Suspense fallback={<PageLoadingFallback />}>
                               <AdminCustomers />
+                            </Suspense>
+                          }
+                        />
+                        <Route
+                          path="messages"
+                          element={
+                            <Suspense fallback={<PageLoadingFallback />}>
+                              <AdminContactMessages />
                             </Suspense>
                           }
                         />

@@ -18,6 +18,7 @@ import {
   LayoutDashboard,
   Mail,
   Megaphone,
+  MessageSquare,
   Package,
   Settings,
   ShoppingCart,
@@ -35,6 +36,7 @@ export const ADMIN_ROUTES = {
   dashboard: '/admin',
   orders: '/admin/orders',
   customers: '/admin/customers',
+  contactMessages: '/admin/messages',
   promoCodes: '/admin/promo-codes',
   products: '/admin/products',
   inventory: '/admin/inventory',
@@ -91,6 +93,11 @@ export const ADMIN_NAV_GROUPS: AdminNavGroup[] = [
     items: [
       { icon: ShoppingCart, label: 'Commandes', path: ADMIN_ROUTES.orders },
       { icon: Users, label: 'Clients', path: ADMIN_ROUTES.customers },
+      {
+        icon: MessageSquare,
+        label: 'Messages',
+        path: ADMIN_ROUTES.contactMessages,
+      },
       { icon: Tag, label: 'Codes Promo', path: ADMIN_ROUTES.promoCodes },
     ],
   },
