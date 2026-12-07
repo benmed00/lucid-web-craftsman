@@ -11,3 +11,10 @@
 - [x] Compléter et harmoniser les descriptions française et anglaise avec les données vérifiables.
 - [x] Vérifier le rendu public de la fiche et de sa galerie.
 - [ ] Ajouter de vrais avis clients — en attente de témoignages authentiques ; aucun avis fictif ne sera publié.
+
+# Vérification du formulaire de contact
+
+- [ ] Désactiver le blocage des adresses IP inconnues dans Brevo — la page de sécurité exige une connexion au compte ; l’API ne propose pas ce réglage.
+- [x] Envoyer un message de test depuis /contact.
+- [x] Vérifier son enregistrement avec le statut « new ».
+- [ ] Vérifier sa réception dans l’interface admin — aucun écran de messages n’existe ; ajout proposé au propriétaire.
