@@ -199,7 +199,20 @@ serve(async (req) => {
     // 🔒 COD BACKEND VALIDATION — NEVER trust frontend eligibility
     // ========================================================================
     if (paymentMethod === 'cod') {
-      const postalCode = customerInfo?.postalCode?.trim() ?? '';
+      if (!customerInfo?.email) {
+        return new Response(
+          JSON.stringify({
+            error:
+              'Une adresse e-mail est requise pour recevoir la confirmation de commande.',
+            error_type: 'validation',
+          }),
+          {
+            headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+            status: 422,
+          }
+        );
+      }
+      const postalCode = customerInfo.postalCode?.trim() ?? '';
       if (!/^44\d{3}$/.test(postalCode)) {
         logStep('COD rejected — ineligible postal code', { postalCode });
         return new Response(
@@ -448,7 +461,7 @@ serve(async (req) => {
 
       await sendConfirmationEmail(supabaseService, {
         orderId: orderData.id,
-        customerEmail: customerInfo!.email,
+        customerEmail: customerInfo!.email!,
         customerName:
           `${customerInfo!.firstName} ${customerInfo!.lastName}`.trim(),
         orderItems: orderItemsForCodConfirmationEmail(orderItems),
