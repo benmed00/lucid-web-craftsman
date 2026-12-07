@@ -25,6 +25,9 @@ export function invokeVerifyPaypalPayment(body: {
   return supabase.functions.invoke('verify-paypal-payment', { body });
 }
 
-export function invokeReconcilePayment(body: { order_id: string }) {
+export function invokeReconcilePayment(body: {
+  order_id: string;
+  access_token?: string;
+}) {
   return supabase.functions.invoke('reconcile-payment', { body });
 }

@@ -495,6 +495,8 @@ const OrderConfirmation = () => {
   }, [searchParams, orderReference]);
 
   const isPayPal = searchParams.get('paypal') === 'true';
+  // Signed link from the payment return URL or the confirmation e-mail (proves this order is the visitor's)
+  const linkAccess = searchParams.get('access')?.trim() || null;
 
   useEffect(() => {
     if (!needsCanonicalRedirect || !orderReference) return;
@@ -520,8 +522,8 @@ const OrderConfirmation = () => {
   // Dedupes StrictMode’s double effect; still re-runs when order id or PayPal return query changes
   const preflightRunKey = useMemo(
     () =>
-      `${orderId ?? ''}|${String(needsCanonicalRedirect)}|${isPayPal}|${searchParams.get('token') ?? ''}`,
-    [orderId, needsCanonicalRedirect, isPayPal, searchParams]
+      `${orderId ?? ''}|${String(needsCanonicalRedirect)}|${isPayPal}|${searchParams.get('token') ?? ''}|${linkAccess ?? ''}`,
+    [orderId, needsCanonicalRedirect, isPayPal, searchParams, linkAccess]
   );
   const lastPreflightKey = useRef<string>('');
 
@@ -530,37 +532,40 @@ const OrderConfirmation = () => {
   }, [clearCart]);
 
   // Single pass: no polling/retry (409/network used to mask race; we fail fast to error UI)
-  const loadOrder = useCallback(async (oid: string) => {
-    setState('loading');
-    try {
-      const token = await requestOrderToken(oid); // sign-order-token (server checks paid, mints 15m HMAC)
-      const { order: o, items: its } = await fetchOrderByToken(token); // sole read path — never anon REST on orders/order_items
+  const loadOrder = useCallback(
+    async (oid: string) => {
+      setState('loading');
+      try {
+        const token = await requestOrderToken(oid, linkAccess); // sign-order-token (server checks paid, mints 15m HMAC)
+        const { order: o, items: its } = await fetchOrderByToken(token); // sole read path — never anon REST on orders/order_items
 
-      if (!isOrderPayloadValid(o, its)) {
-        console.error('[OrderConfirmation][CRITICAL]', {
+        if (!isOrderPayloadValid(o, its)) {
+          console.error('[OrderConfirmation][CRITICAL]', {
+            order_id: oid,
+            order: o,
+            items: its,
+            fallback_minor: o ? fallbackTotalMinorFromOrder(o) : null,
+            item_count: its?.length ?? 0,
+          });
+          setState('error');
+          return;
+        }
+
+        setOrder(o);
+        setItems(its);
+        setOrderAccessToken(token); // keep for /invoice?token= and downloadInvoice without second sign
+        setState('success');
+      } catch (e) {
+        const msg = e instanceof Error ? e.message : 'Unknown error';
+        console.error('[OrderConfirmation] token flow failed', {
           order_id: oid,
-          order: o,
-          items: its,
-          fallback_minor: o ? fallbackTotalMinorFromOrder(o) : null,
-          item_count: its?.length ?? 0,
+          msg,
         });
-        setState('error');
-        return;
+        setState('error'); // any sign/get failure → same hard error UI (no “minimal” fake order)
       }
-
-      setOrder(o);
-      setItems(its);
-      setOrderAccessToken(token); // keep for /invoice?token= and downloadInvoice without second sign
-      setState('success');
-    } catch (e) {
-      const msg = e instanceof Error ? e.message : 'Unknown error';
-      console.error('[OrderConfirmation] token flow failed', {
-        order_id: oid,
-        msg,
-      });
-      setState('error'); // any sign/get failure → same hard error UI (no “minimal” fake order)
-    }
-  }, []);
+    },
+    [linkAccess]
+  );
 
   useEffect(() => {
     if (needsCanonicalRedirect) return; // wait for replace navigation; remount under `/order-confirmation?order_id=`
@@ -588,7 +593,10 @@ const OrderConfirmation = () => {
           }); // sync PayPal capture with our order before we mint token
         } else {
           // Best-effort Stripe session reconcile; loadOrder’s token read is still source of truth
-          await invokeReconcilePayment({ order_id: orderId }).catch((err) => {
+          await invokeReconcilePayment({
+            order_id: orderId,
+            ...(linkAccess ? { access_token: linkAccess } : {}),
+          }).catch((err) => {
             console.warn('[OrderConfirmation] reconcile-payment failed', err);
           });
         }
@@ -607,6 +615,7 @@ const OrderConfirmation = () => {
     isPayPal,
     searchParams,
     loadOrder,
+    linkAccess,
   ]);
 
   // Auto-redirect for authenticated users after success
@@ -633,7 +642,8 @@ const OrderConfirmation = () => {
     }
     try {
       // Reuse minted HMAC if present; else one more sign — generate-invoice never uses x-guest-id
-      const invToken = orderAccessToken ?? (await requestOrderToken(orderId));
+      const invToken =
+        orderAccessToken ?? (await requestOrderToken(orderId, linkAccess));
       await downloadInvoiceShared(orderId, invToken);
     } catch {
       toast.error(t('paymentSuccess.orderConfirmation.toastInvoiceError'), {
@@ -642,7 +652,7 @@ const OrderConfirmation = () => {
         ),
       });
     }
-  }, [orderId, orderAccessToken, t]);
+  }, [orderId, orderAccessToken, linkAccess, t]);
 
   return (
     <div className="min-h-dvh bg-background">

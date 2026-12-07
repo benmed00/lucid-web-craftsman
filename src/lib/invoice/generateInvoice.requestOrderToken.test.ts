@@ -7,6 +7,10 @@ vi.mock('@/integrations/supabase/client', () => ({
     },
   },
   resolvedSupabasePublishableKey: 'test-anon-key',
+  getGuestRequestHeaders: () => ({
+    'x-guest-id': 'guest-1',
+    'x-guest-signature': 'sig-1',
+  }),
 }));
 
 const ORDER_ID = '11111111-1111-1111-1111-111111111111';

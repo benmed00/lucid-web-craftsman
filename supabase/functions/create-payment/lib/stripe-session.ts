@@ -21,6 +21,8 @@ export type BuildCheckoutSessionParamsInput = {
   orderId: string;
   correlationId: string;
   guestMetadata: GuestMetadata | null;
+  /** Signed link token appended to the success URL (optional). */
+  orderLinkToken?: string;
 };
 
 /** Maps DB/checkout shipping payload → Stripe `payment_intent_data.shipping.address` shape. */
@@ -52,6 +54,7 @@ export function buildCheckoutSessionCreateParams(
     orderId,
     correlationId,
     guestMetadata,
+    orderLinkToken,
   } = input;
 
   const prefillShippingAddress: PrefillStripeAddress | undefined =
@@ -66,7 +69,7 @@ export function buildCheckoutSessionCreateParams(
     line_items: lineItems,
     mode: 'payment',
     payment_method_types: ['card'],
-    success_url: `${siteBaseUrl}/order-confirmation?order_id=${encodeURIComponent(orderId)}&payment_complete=1`,
+    success_url: `${siteBaseUrl}/order-confirmation?order_id=${encodeURIComponent(orderId)}&payment_complete=1${orderLinkToken ? `&access=${encodeURIComponent(orderLinkToken)}` : ''}`,
     cancel_url: `${siteBaseUrl}/checkout`,
     shipping_address_collection: shippingAddress
       ? undefined

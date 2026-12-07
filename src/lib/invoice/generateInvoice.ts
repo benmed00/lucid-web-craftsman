@@ -6,6 +6,7 @@
  * The frontend NEVER uses blob: URLs — HTML is rendered in-route via iframe.
  */
 import {
+  getGuestRequestHeaders,
   supabase,
   resolvedSupabasePublishableKey,
 } from '@/integrations/supabase/client';
@@ -82,19 +83,39 @@ export async function downloadInvoice(
   }
 }
 
-/** Request a short-lived (15min) order-access token for /order-confirmation. */
-export async function requestOrderToken(orderId: string): Promise<string> {
+/**
+ * Request a short-lived (15min) order-access token for /order-confirmation.
+ * The server only answers for the order's buyer: signed-in account, signed
+ * guest session, or the signed link (`accessToken`) from the payment return
+ * URL / confirmation e-mail.
+ */
+export async function requestOrderToken(
+  orderId: string,
+  accessToken?: string | null
+): Promise<string> {
   if (!orderId) throw new InvoiceError('Order ID is required');
+
+  const {
+    data: { session },
+  } = await supabase.auth.getSession();
+  const headers: Record<string, string> = {
+    'Content-Type': 'application/json',
+    apikey: resolvedSupabasePublishableKey,
+    ...getGuestRequestHeaders(),
+  };
+  if (session?.access_token)
+    headers.Authorization = `Bearer ${session.access_token}`;
 
   const maxAttempts = 3;
   for (let attempt = 0; attempt < maxAttempts; attempt++) {
     const res = await fetch(`${FUNCTIONS_URL}/sign-order-token`, {
       method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        apikey: resolvedSupabasePublishableKey,
-      },
-      body: JSON.stringify({ order_id: orderId }),
+      headers,
+      body: JSON.stringify(
+        accessToken
+          ? { order_id: orderId, access_token: accessToken }
+          : { order_id: orderId }
+      ),
     });
 
     if (res.ok) {

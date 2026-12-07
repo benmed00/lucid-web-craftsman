@@ -1,11 +1,16 @@
 /**
  * sign-order-token — issues a 15-minute HMAC token for order-confirmation page access.
  *
- * No auth required: the order_id UUID is itself unguessable, and the token
- * is short-lived. Returns 404 if order doesn't exist (avoids token-as-oracle).
+ * The caller must prove the order is theirs: signed-in buyer, the guest
+ * session that placed it, a signed link (payment return / e-mail), or an
+ * admin. Anything else gets the same 404 as an unknown order.
  */
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 import { signOrderToken } from '../_shared/invoice/token.ts';
+import {
+  callerCanAccessOrder,
+  resolveOrderCaller,
+} from '../_shared/order-access.ts';
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -30,14 +35,14 @@ Deno.serve(async (req) => {
     return new Response(null, { headers: corsHeaders });
 
   try {
-    const { order_id } = await req.json();
+    const { order_id, access_token } = await req.json();
     if (!order_id || typeof order_id !== 'string') {
       return json({ error: 'Missing order_id' }, 400);
     }
 
     const { data: order, error } = await admin
       .from('orders')
-      .select('id, status, order_status')
+      .select('id, status, order_status, user_id, metadata')
       .eq('id', order_id)
       .maybeSingle();
 
@@ -59,6 +64,19 @@ Deno.serve(async (req) => {
           step: 'lookup',
           order_id,
           reason: 'not_found',
+        })
+      );
+      return json({ error: 'Order not found' }, 404);
+    }
+
+    const caller = await resolveOrderCaller(req, admin);
+    if (!(await callerCanAccessOrder(caller, order, admin, access_token))) {
+      console.warn(
+        JSON.stringify({
+          fn: 'sign-order-token',
+          step: 'authorize',
+          order_id,
+          reason: 'caller_not_owner',
         })
       );
       return json({ error: 'Order not found' }, 404);
@@ -91,8 +109,7 @@ Deno.serve(async (req) => {
     const token = await signOrderToken(order_id);
     return json({ token });
   } catch (err) {
-    const message = err instanceof Error ? err.message : 'Failed';
     console.error('[sign-order-token]', err);
-    return json({ error: message }, 500);
+    return json({ error: 'Failed' }, 500);
   }
 });

@@ -14,6 +14,10 @@ import {
 } from '../_shared/confirm-order.ts';
 import type { Database } from '../_shared/database.types.ts';
 import { jsonToRecord } from '../_shared/json-helpers.ts';
+import {
+  callerCanAccessOrder,
+  resolveOrderCaller,
+} from '../_shared/order-access.ts';
 import { authoritativeTotalMinor } from '../_shared/order-money.ts';
 
 type DbClient = SupabaseClient<Database>;
@@ -66,7 +70,7 @@ serve(async (req) => {
     const { data: existingOrder, error: fetchError } = await supabaseService
       .from('orders')
       .select(
-        'id, status, order_status, stripe_session_id, amount, total_amount, currency, metadata'
+        'id, status, order_status, stripe_session_id, amount, total_amount, currency, metadata, user_id'
       )
       .eq('id', orderId)
       .maybeSingle();
@@ -82,8 +86,22 @@ serve(async (req) => {
       );
     }
 
+    // Only the order's buyer (account, signed guest session or signed link),
+    // an admin or the store's automation may reconcile it. Everyone else gets
+    // the same answer as for an unknown order.
+    const caller = await resolveOrderCaller(req, supabaseService);
+    const authorized =
+      !!existingOrder &&
+      (await callerCanAccessOrder(
+        caller,
+        existingOrder,
+        supabaseService,
+        body.access_token
+      ));
+
     // Order already paid — idempotent return
     if (
+      authorized &&
       existingOrder &&
       (existingOrder.status === 'paid' || existingOrder.status === 'completed')
     ) {
@@ -103,8 +121,8 @@ serve(async (req) => {
       );
     }
 
-    // Order not found
-    if (!existingOrder) {
+    // Order not found (or not the caller's)
+    if (!existingOrder || !authorized) {
       logStep('Order not found in database', { orderId });
       return new Response(
         JSON.stringify({
@@ -305,9 +323,12 @@ serve(async (req) => {
   } catch (error) {
     const msg = error instanceof Error ? error.message : String(error);
     logStep('ERROR', { message: msg });
-    return new Response(JSON.stringify({ success: false, error: msg }), {
-      headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-      status: 500,
-    });
+    return new Response(
+      JSON.stringify({ success: false, error: 'Reconciliation failed' }),
+      {
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        status: 500,
+      }
+    );
   }
 });

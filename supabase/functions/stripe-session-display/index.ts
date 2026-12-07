@@ -2,11 +2,17 @@
  * stripe-session-display
  *
  * Read-only Stripe Checkout session snapshot for post-payment UX.
- * Does not read or write the database and does not infer order status.
- * The checkout session id from the success URL acts as the capability token.
+ * Only answers for a checkout session attached to one of the caller's own
+ * orders (signed-in buyer, signed guest session, admin or automation);
+ * a session id alone is not enough.
  */
 import { serve } from 'https://deno.land/std@0.190.0/http/server.ts';
 import Stripe from 'https://esm.sh/stripe@18.5.0';
+import { createClient } from 'npm:@supabase/supabase-js@2';
+import {
+  callerCanAccessOrder,
+  resolveOrderCaller,
+} from '../_shared/order-access.ts';
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -47,6 +53,27 @@ serve(async (req) => {
           headers: { ...corsHeaders, 'Content-Type': 'application/json' },
         }
       );
+    }
+
+    const service = createClient(
+      Deno.env.get('SUPABASE_URL') ?? '',
+      Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '',
+      { auth: { persistSession: false } }
+    );
+    const { data: linkedOrder } = await service
+      .from('orders')
+      .select('id, user_id, metadata')
+      .eq('stripe_session_id', session_id)
+      .maybeSingle();
+    const caller = await resolveOrderCaller(req, service);
+    if (
+      !linkedOrder ||
+      !(await callerCanAccessOrder(caller, linkedOrder, service))
+    ) {
+      return new Response(JSON.stringify({ ok: false, error: 'Not found' }), {
+        status: 200,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
     }
 
     const stripe = new Stripe(Deno.env.get('STRIPE_SECRET_KEY') || '', {
@@ -94,7 +121,7 @@ serve(async (req) => {
   } catch (error) {
     const msg = error instanceof Error ? error.message : String(error);
     logStep('ERROR', { message: msg });
-    return new Response(JSON.stringify({ ok: false, error: msg }), {
+    return new Response(JSON.stringify({ ok: false, error: 'Lookup failed' }), {
       status: 200,
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },
     });

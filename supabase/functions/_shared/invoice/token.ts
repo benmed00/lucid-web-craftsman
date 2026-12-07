@@ -11,6 +11,7 @@
 const SECRET = Deno.env.get('INVOICE_SIGNING_SECRET') || '';
 const INVOICE_TTL_SECONDS = 60 * 60 * 24 * 30; // 30 days
 const ORDER_TTL_SECONDS = 60 * 15; // 15 minutes
+const ORDER_LINK_TTL_SECONDS = 60 * 60 * 48; // 48 hours
 
 const enc = new TextEncoder();
 
@@ -63,6 +64,19 @@ export async function signToken(order_id: string): Promise<string> {
     order_id,
     type: 'invoice_access',
     exp: Math.floor(Date.now() / 1000) + INVOICE_TTL_SECONDS,
+  });
+}
+
+/**
+ * 48-hour signed link for the payment return URL: lets the shopper who
+ * started the checkout open their confirmation page even if their browser
+ * session changed while paying.
+ */
+export async function signOrderLinkToken(order_id: string): Promise<string> {
+  return signWith({
+    order_id,
+    type: 'invoice_access',
+    exp: Math.floor(Date.now() / 1000) + ORDER_LINK_TTL_SECONDS,
   });
 }
 

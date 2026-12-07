@@ -2,6 +2,7 @@ import { serve } from 'https://deno.land/std@0.190.0/http/server.ts';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.57.2';
 
 import { getValidOrigin } from '../_shared/checkout-origin.ts';
+import { signOrderLinkToken } from '../_shared/invoice/token.ts';
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -349,7 +350,11 @@ serve(async (req) => {
         brand_name: 'Rif Raw Straw',
         landing_page: 'BILLING',
         user_action: 'PAY_NOW',
-        return_url: `${siteBaseUrl}/order-confirmation?paypal=true&order_id=${orderData.id}&payment_complete=1`,
+        return_url: `${siteBaseUrl}/order-confirmation?paypal=true&order_id=${orderData.id}&payment_complete=1${await signOrderLinkToken(
+          orderData.id
+        )
+          .then((t) => `&access=${encodeURIComponent(t)}`)
+          .catch(() => '')}`,
         cancel_url: `${siteBaseUrl}/checkout?cancelled=true`,
       },
       payer: customerInfo?.email

@@ -72,6 +72,17 @@ const getGuestSignature = (): string => {
   return '';
 };
 
+/**
+ * Signed guest-session headers for calls that do not go through the
+ * `supabase` client's own fetch (plain `fetch` to an edge function).
+ */
+export const getGuestRequestHeaders = (): Record<string, string> => {
+  const guestId = getGuestId();
+  const guestSig = getGuestSignature();
+  if (!guestId || !guestSig) return {};
+  return { 'x-guest-id': guestId, 'x-guest-signature': guestSig };
+};
+
 // Import the supabase client like this:
 // import { supabase } from "@/integrations/supabase/client";
 

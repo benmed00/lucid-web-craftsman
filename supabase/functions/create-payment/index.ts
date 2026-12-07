@@ -15,6 +15,8 @@ import {
   subtotalFromVerifiedItems,
   sumCheckoutLineItemsCents,
 } from './lib/amounts.ts';
+import { getVerifiedGuestId } from '../_shared/guest-auth.ts';
+import { signOrderLinkToken } from '../_shared/invoice/token.ts';
 import { resolveOptionalUserFromAuthHeader } from './lib/auth-user.ts';
 import { parseCheckoutRequestBody } from './lib/checkout-schema.ts';
 import { resolveServerDiscount } from './lib/discount.ts';
@@ -151,6 +153,34 @@ serve(async (req) => {
     }
     logStep('CSRF verification passed');
 
+    // ========================================================================
+    // 🔒 CALLER IDENTITY — a signed-in account or a server-signed guest session
+    // is required; the order is bound to that identity, never to a body field.
+    // ========================================================================
+    const user = await resolveOptionalUserFromAuthHeader(
+      supabaseClient,
+      req.headers.get('Authorization'),
+      logStep
+    );
+    const verifiedGuestId: string | null = await getVerifiedGuestId(
+      req,
+      supabaseService
+    );
+    if (!user && !verifiedGuestId) {
+      logStep('Checkout rejected — no account and no signed guest session');
+      return new Response(
+        JSON.stringify({
+          error:
+            'Votre session a expiré. Veuillez rafraîchir la page et réessayer.',
+          error_type: 'session',
+        }),
+        {
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+          status: 401,
+        }
+      );
+    }
+
     const checkoutPayload = parseCheckoutRequestBody(await req.json());
     const {
       items: cartItems,
@@ -181,14 +211,16 @@ serve(async (req) => {
       }
     }
 
-    const guestMetadata: GuestMetadata | null = guestSession
-      ? {
-          guest_id: sanitizeString(guestSession.guest_id),
-          device_type: sanitizeString(guestSession.device_type),
-          os: sanitizeString(guestSession.os),
-          browser: sanitizeString(guestSession.browser),
-        }
-      : null;
+    // guest_id always comes from the verified signed session, not the body.
+    const guestMetadata: GuestMetadata | null =
+      guestSession || verifiedGuestId
+        ? {
+            guest_id: verifiedGuestId ?? '',
+            device_type: sanitizeString(guestSession?.device_type),
+            os: sanitizeString(guestSession?.os),
+            browser: sanitizeString(guestSession?.browser),
+          }
+        : null;
 
     if (customerInfo?.email && !isValidEmail(customerInfo.email)) {
       throw new Error('Invalid email format');
@@ -284,16 +316,19 @@ serve(async (req) => {
 
     const stripe: Stripe = createCheckoutStripeClient();
 
+    // Reuse an existing Stripe customer only for a signed-in buyer checking
+    // out with their own confirmed account e-mail. A typed e-mail alone never
+    // attaches the checkout to someone else's Stripe profile.
+    const accountEmail: string | null =
+      user?.email && user.email_confirmed_at
+        ? user.email.trim().toLowerCase()
+        : null;
     const customerId: string | undefined =
-      customerInfo?.email != null && customerInfo.email !== ''
-        ? await lookupStripeCustomerIdByEmail(stripe, customerInfo.email)
+      accountEmail &&
+      customerInfo?.email != null &&
+      customerInfo.email.trim().toLowerCase() === accountEmail
+        ? await lookupStripeCustomerIdByEmail(stripe, accountEmail)
         : undefined;
-
-    const user = await resolveOptionalUserFromAuthHeader(
-      supabaseClient,
-      req.headers.get('Authorization'),
-      logStep
-    );
 
     const vipThresholdCents: number =
       await fetchVipThresholdCents(supabaseService);
@@ -356,6 +391,20 @@ serve(async (req) => {
       log: logStep,
     });
 
+    // Signed link for the return URL (proves the returning shopper placed
+    // this order). Non-fatal: the account / guest session still works.
+    let orderLinkToken: string | undefined;
+    try {
+      orderLinkToken = await signOrderLinkToken(orderData.id);
+    } catch (tokErr) {
+      logStep('Order link signing failed (non-fatal)', {
+        error: (tokErr as Error).message,
+      });
+    }
+    const orderLinkQuery: string = orderLinkToken
+      ? `&access=${encodeURIComponent(orderLinkToken)}`
+      : '';
+
     // ========================================================================
     // COD PATH — skip Stripe, confirm order directly
     // ========================================================================
@@ -394,7 +443,7 @@ serve(async (req) => {
       const siteBaseUrl: string = getValidOrigin(req);
       return new Response(
         JSON.stringify({
-          url: `${siteBaseUrl}/order-confirmation?order_id=${orderData.id}`,
+          url: `${siteBaseUrl}/order-confirmation?order_id=${orderData.id}${orderLinkQuery}`,
           orderId: orderData.id,
           paymentMethod: 'cod',
         }),
@@ -422,6 +471,7 @@ serve(async (req) => {
         orderId: orderData.id,
         correlationId,
         guestMetadata,
+        orderLinkToken,
       });
 
     logStep('Creating Stripe session', {

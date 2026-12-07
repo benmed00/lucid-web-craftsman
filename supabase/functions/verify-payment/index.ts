@@ -195,6 +195,17 @@ serve(async (req) => {
         }
       );
     }
+    // A session id that is not attached to one of the caller's orders gets no
+    // payment lookup at all (only the store's own automation may do that).
+    if (!preConfirmedOrder && !isInternalServiceCall) {
+      return new Response(
+        JSON.stringify({ success: false, message: 'Order not found' }),
+        {
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+          status: 404,
+        }
+      );
+    }
     if (preConfirmedOrder && isOrderConfirmed(preConfirmedOrder)) {
       logStep('Order already confirmed in DB', {
         orderId: preConfirmedOrder.id,
