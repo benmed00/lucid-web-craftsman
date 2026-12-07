@@ -2,7 +2,7 @@
 
 - [x] Vérifier la connexion Google et les propriétés accessibles.
 - [x] Préparer la balise META et le sitemap sur le domaine principal.
-- [ ] Publier les corrections après approbation, puis valider www.rifelegance.com et soumettre son sitemap.
+- [x] Publier les corrections après approbation, valider www.rifelegance.com et soumettre son sitemap (31 URLs, aucune erreur signalée par Google).
 
 # Génération de descriptions produits
 
