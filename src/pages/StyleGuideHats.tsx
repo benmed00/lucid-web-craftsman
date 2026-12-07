@@ -96,10 +96,17 @@ const StyleGuideHats = () => {
       />
 
       <main className="container mx-auto px-4 py-12 max-w-3xl">
-        <nav aria-label="Breadcrumb" className="mb-6 text-sm text-muted-foreground">
-          <Link to="/" className="hover:text-foreground">Home</Link>
+        <nav
+          aria-label="Breadcrumb"
+          className="mb-6 text-sm text-muted-foreground"
+        >
+          <Link to="/" className="hover:text-foreground">
+            Home
+          </Link>
           <span aria-hidden="true"> / </span>
-          <Link to="/blog" className="hover:text-foreground">Blog</Link>
+          <Link to="/blog" className="hover:text-foreground">
+            Blog
+          </Link>
           <span aria-hidden="true"> / </span>
           <span aria-current="page">Straw Hat Style Guide</span>
         </nav>
@@ -113,25 +120,31 @@ const StyleGuideHats = () => {
           </h1>
           <p className="text-lg text-muted-foreground">
             Three shapes, three edits — how to wear the straw cowboy hat, the
-            straw bucket hat and the wide-brim fedora without looking
-            costumey.
+            straw bucket hat and the wide-brim fedora without looking costumey.
           </p>
         </header>
 
-        <section aria-labelledby="why" className="prose prose-stone max-w-none mb-12">
+        <section
+          aria-labelledby="why"
+          className="prose prose-stone max-w-none mb-12"
+        >
           <h2 id="why" className="font-serif text-2xl text-foreground mb-3">
             Why the straw hat is the summer piece worth investing in
           </h2>
           <p className="text-foreground/90">
-            A handmade straw hat is functional first — sun protection, breathable
-            fibre, and the kind of shape that only holds up when it is woven by
-            hand. Choose the crown that fits your face, and the same hat can
-            move from a beach walk to a city café without losing character.
+            A handmade straw hat is functional first — sun protection,
+            breathable fibre, and the kind of shape that only holds up when it
+            is woven by hand. Choose the crown that fits your face, and the same
+            hat can move from a beach walk to a city café without losing
+            character.
           </p>
         </section>
 
         <section aria-labelledby="cowboy" className="mb-12">
-          <h2 id="cowboy" className="flex items-center gap-3 font-serif text-2xl text-foreground mb-4">
+          <h2
+            id="cowboy"
+            className="flex items-center gap-3 font-serif text-2xl text-foreground mb-4"
+          >
             <Sun className="h-6 w-6 text-primary" aria-hidden="true" />
             1. The straw cowboy hat
           </h2>
@@ -149,8 +162,8 @@ const StyleGuideHats = () => {
               cognac loafers.
             </li>
             <li>
-              <strong>Accents:</strong> one gold cuff, small hoop earrings — skip
-              fringe, conchos and bandanas.
+              <strong>Accents:</strong> one gold cuff, small hoop earrings —
+              skip fringe, conchos and bandanas.
             </li>
           </ul>
           <p className="mt-4 text-muted-foreground">
@@ -160,14 +173,17 @@ const StyleGuideHats = () => {
         </section>
 
         <section aria-labelledby="bucket" className="mb-12">
-          <h2 id="bucket" className="flex items-center gap-3 font-serif text-2xl text-foreground mb-4">
+          <h2
+            id="bucket"
+            className="flex items-center gap-3 font-serif text-2xl text-foreground mb-4"
+          >
             <Palmtree className="h-6 w-6 text-primary" aria-hidden="true" />
             2. The straw bucket hat
           </h2>
           <ul className="space-y-2 text-foreground/90 list-disc pl-6">
             <li>
-              <strong>Hat:</strong> softly structured straw bucket hat, mid-depth
-              crown so it sits above the brows.
+              <strong>Hat:</strong> softly structured straw bucket hat,
+              mid-depth crown so it sits above the brows.
             </li>
             <li>
               <strong>Outfit:</strong> linen shirt over a fitted tank, wide-leg
@@ -189,7 +205,10 @@ const StyleGuideHats = () => {
         </section>
 
         <section aria-labelledby="widebrim" className="mb-12">
-          <h2 id="widebrim" className="flex items-center gap-3 font-serif text-2xl text-foreground mb-4">
+          <h2
+            id="widebrim"
+            className="flex items-center gap-3 font-serif text-2xl text-foreground mb-4"
+          >
             <Umbrella className="h-6 w-6 text-primary" aria-hidden="true" />
             3. The wide-brim fedora
           </h2>
@@ -245,9 +264,18 @@ const StyleGuideHats = () => {
             Three universal styling rules
           </h2>
           <ol className="space-y-2 text-foreground/90 list-decimal pl-6">
-            <li>Match the crown to the outfit's weight — soft crowns with soft fabrics, structured crowns with tailoring.</li>
-            <li>Keep the palette to three tones and let the natural weave be the fourth.</li>
-            <li>Choose a hat that is handwoven — machine-pressed straw loses shape after one season.</li>
+            <li>
+              Match the crown to the outfit's weight — soft crowns with soft
+              fabrics, structured crowns with tailoring.
+            </li>
+            <li>
+              Keep the palette to three tones and let the natural weave be the
+              fourth.
+            </li>
+            <li>
+              Choose a hat that is handwoven — machine-pressed straw loses shape
+              after one season.
+            </li>
           </ol>
         </section>
 
@@ -272,13 +300,19 @@ const StyleGuideHats = () => {
           </Link>
         </section>
 
-        <aside aria-labelledby="related" className="border-t border-border pt-6">
+        <aside
+          aria-labelledby="related"
+          className="border-t border-border pt-6"
+        >
           <h2 id="related" className="font-serif text-xl text-foreground mb-3">
             Related reads
           </h2>
           <ul className="space-y-2">
             <li>
-              <Link to="/blog/how-to-style-straw-bags" className="text-primary hover:underline">
+              <Link
+                to="/blog/how-to-style-straw-bags"
+                className="text-primary hover:underline"
+              >
                 How to style handmade straw bags →
               </Link>
             </li>

@@ -88,10 +88,17 @@ const StyleGuideBags = () => {
       />
 
       <main className="container mx-auto px-4 py-12 max-w-3xl">
-        <nav aria-label="Breadcrumb" className="mb-6 text-sm text-muted-foreground">
-          <Link to="/" className="hover:text-foreground">Home</Link>
+        <nav
+          aria-label="Breadcrumb"
+          className="mb-6 text-sm text-muted-foreground"
+        >
+          <Link to="/" className="hover:text-foreground">
+            Home
+          </Link>
           <span aria-hidden="true"> / </span>
-          <Link to="/blog" className="hover:text-foreground">Blog</Link>
+          <Link to="/blog" className="hover:text-foreground">
+            Blog
+          </Link>
           <span aria-hidden="true"> / </span>
           <span aria-current="page">How to Style Straw Bags</span>
         </nav>
@@ -109,8 +116,14 @@ const StyleGuideBags = () => {
           </p>
         </header>
 
-        <section aria-labelledby="why-straw" className="prose prose-stone max-w-none mb-12">
-          <h2 id="why-straw" className="font-serif text-2xl text-foreground mb-3">
+        <section
+          aria-labelledby="why-straw"
+          className="prose prose-stone max-w-none mb-12"
+        >
+          <h2
+            id="why-straw"
+            className="font-serif text-2xl text-foreground mb-3"
+          >
             Why straw bags belong in every modern wardrobe
           </h2>
           <p className="text-foreground/90">
@@ -122,7 +135,10 @@ const StyleGuideBags = () => {
         </section>
 
         <section aria-labelledby="beach" className="mb-12">
-          <h2 id="beach" className="flex items-center gap-3 font-serif text-2xl text-foreground mb-4">
+          <h2
+            id="beach"
+            className="flex items-center gap-3 font-serif text-2xl text-foreground mb-4"
+          >
             <Sun className="h-6 w-6 text-primary" aria-hidden="true" />
             1. The beach edit — straw beach bag
           </h2>
@@ -149,7 +165,10 @@ const StyleGuideBags = () => {
         </section>
 
         <section aria-labelledby="city" className="mb-12">
-          <h2 id="city" className="flex items-center gap-3 font-serif text-2xl text-foreground mb-4">
+          <h2
+            id="city"
+            className="flex items-center gap-3 font-serif text-2xl text-foreground mb-4"
+          >
             <Building2 className="h-6 w-6 text-primary" aria-hidden="true" />
             2. The city edit — structured straw tote
           </h2>
@@ -177,7 +196,10 @@ const StyleGuideBags = () => {
         </section>
 
         <section aria-labelledby="evening" className="mb-12">
-          <h2 id="evening" className="flex items-center gap-3 font-serif text-2xl text-foreground mb-4">
+          <h2
+            id="evening"
+            className="flex items-center gap-3 font-serif text-2xl text-foreground mb-4"
+          >
             <Moon className="h-6 w-6 text-primary" aria-hidden="true" />
             3. The evening edit — raffia clutch
           </h2>
@@ -208,9 +230,17 @@ const StyleGuideBags = () => {
             Three universal styling rules
           </h2>
           <ol className="space-y-2 text-foreground/90 list-decimal pl-6">
-            <li>Keep the palette to three tones — let the weave be the fourth.</li>
-            <li>Match metals to the leather trims of the bag (gold with cognac, silver with black).</li>
-            <li>Scale the bag to the silhouette: oversized with flowing fabrics, structured with tailoring.</li>
+            <li>
+              Keep the palette to three tones — let the weave be the fourth.
+            </li>
+            <li>
+              Match metals to the leather trims of the bag (gold with cognac,
+              silver with black).
+            </li>
+            <li>
+              Scale the bag to the silhouette: oversized with flowing fabrics,
+              structured with tailoring.
+            </li>
           </ol>
         </section>
 
@@ -222,8 +252,8 @@ const StyleGuideBags = () => {
             Shop the handwoven collection
           </h2>
           <p className="text-muted-foreground mb-4">
-            Every bag is handwoven by an artisan in the Rif mountains —
-            limited stock, signed pieces.
+            Every bag is handwoven by an artisan in the Rif mountains — limited
+            stock, signed pieces.
           </p>
           <Link
             to="/products"
@@ -235,13 +265,19 @@ const StyleGuideBags = () => {
           </Link>
         </section>
 
-        <aside aria-labelledby="related" className="border-t border-border pt-6">
+        <aside
+          aria-labelledby="related"
+          className="border-t border-border pt-6"
+        >
           <h2 id="related" className="font-serif text-xl text-foreground mb-3">
             Related reads
           </h2>
           <ul className="space-y-2">
             <li>
-              <Link to="/care-guide/straw-bags" className="text-primary hover:underline">
+              <Link
+                to="/care-guide/straw-bags"
+                className="text-primary hover:underline"
+              >
                 How to care for a handmade straw bag →
               </Link>
             </li>

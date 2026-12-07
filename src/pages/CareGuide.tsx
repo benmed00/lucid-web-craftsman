@@ -138,56 +138,80 @@ const CareGuide = () => {
             </h2>
             <ol className="space-y-2 list-decimal pl-5 marker:text-muted-foreground">
               <li>
-                <a href="#clean" className="underline text-primary hover:text-primary/80 transition">
+                <a
+                  href="#clean"
+                  className="underline text-primary hover:text-primary/80 transition"
+                >
                   How to clean a straw hat
                 </a>
               </li>
               <li>
-                <a href="#reshape" className="underline text-primary hover:text-primary/80 transition">
+                <a
+                  href="#reshape"
+                  className="underline text-primary hover:text-primary/80 transition"
+                >
                   How to reshape a straw hat with steam
                 </a>
               </li>
               <li>
-                <a href="#repair" className="underline text-primary hover:text-primary/80 transition">
+                <a
+                  href="#repair"
+                  className="underline text-primary hover:text-primary/80 transition"
+                >
                   How to repair tears and loose weaves
                 </a>
               </li>
               <li>
-                <a href="#repair-quote" className="underline text-primary hover:text-primary/80 transition">
+                <a
+                  href="#repair-quote"
+                  className="underline text-primary hover:text-primary/80 transition"
+                >
                   Need a repair? Ask our artisans for a quote
                 </a>
               </li>
               <li>
-                <a href="#store" className="underline text-primary hover:text-primary/80 transition">
+                <a
+                  href="#store"
+                  className="underline text-primary hover:text-primary/80 transition"
+                >
                   How to store a straw hat between seasons
                 </a>
               </li>
               <li>
-                <a href="#weavers-note" className="underline text-primary hover:text-primary/80 transition">
+                <a
+                  href="#weavers-note"
+                  className="underline text-primary hover:text-primary/80 transition"
+                >
                   A note from the Rif weavers
                 </a>
               </li>
               <li>
-                <a href="#continue-exploring" className="underline text-primary hover:text-primary/80 transition">
+                <a
+                  href="#continue-exploring"
+                  className="underline text-primary hover:text-primary/80 transition"
+                >
                   Continue exploring
                 </a>
               </li>
             </ol>
           </nav>
 
-          <section id="clean" className="bg-card rounded-lg shadow-elegant p-8 md:p-10 border border-border mb-10">
+          <section
+            id="clean"
+            className="bg-card rounded-lg shadow-elegant p-8 md:p-10 border border-border mb-10"
+          >
             <h2 className="mb-4">1. How to clean a straw hat</h2>
             <p className="mb-4 leading-relaxed">
               Straw is a living fibre. It loves a gentle hand and dislikes
-              water, heat and harsh chemicals. For routine dust and salt,
-              this two-step ritual is all you need:
+              water, heat and harsh chemicals. For routine dust and salt, this
+              two-step ritual is all you need:
             </p>
             <ol className="list-decimal pl-6 space-y-3 leading-relaxed">
               <li>
                 <strong>Dry-brush first.</strong> Using a soft-bristle clothes
-                brush or a clean make-up brush, sweep the brim and crown in
-                the direction of the weave. This lifts dust without snagging
-                the fibres.
+                brush or a clean make-up brush, sweep the brim and crown in the
+                direction of the weave. This lifts dust without snagging the
+                fibres.
               </li>
               <li>
                 <strong>Spot-clean second.</strong> Dampen a white cotton cloth
@@ -197,13 +221,16 @@ const CareGuide = () => {
               </li>
             </ol>
             <p className="mt-4 text-sm text-muted-foreground">
-              Avoid: machine washing, bleach, alcohol-based wipes, and
-              soaking. All of them dissolve the natural waxes that give the
-              straw its sheen and strength.
+              Avoid: machine washing, bleach, alcohol-based wipes, and soaking.
+              All of them dissolve the natural waxes that give the straw its
+              sheen and strength.
             </p>
           </section>
 
-          <section id="reshape" className="bg-card rounded-lg shadow-elegant p-8 md:p-10 border border-border mb-10">
+          <section
+            id="reshape"
+            className="bg-card rounded-lg shadow-elegant p-8 md:p-10 border border-border mb-10"
+          >
             <h2 className="mb-4">2. How to reshape a straw hat with steam</h2>
             <p className="mb-4 leading-relaxed">
               A crushed crown or a wavy brim is almost always recoverable —
@@ -213,8 +240,8 @@ const CareGuide = () => {
             <ol className="list-decimal pl-6 space-y-3 leading-relaxed">
               <li>
                 Bring a kettle to the boil and hold the affected area about
-                20&nbsp;cm above the spout for 10–15 seconds. The fibres
-                should feel pliable, never wet.
+                20&nbsp;cm above the spout for 10–15 seconds. The fibres should
+                feel pliable, never wet.
               </li>
               <li>
                 With both hands, gently push the crown back into its dome and
@@ -223,25 +250,28 @@ const CareGuide = () => {
               </li>
               <li>
                 Let the hat air-dry for at least 12 hours on a hat stand or
-                upside-down on its crown. Do not wear it while it is still
-                warm — the shape sets as it cools.
+                upside-down on its crown. Do not wear it while it is still warm
+                — the shape sets as it cools.
               </li>
             </ol>
           </section>
 
-          <section id="repair" className="bg-card rounded-lg shadow-elegant p-8 md:p-10 border border-border mb-10">
+          <section
+            id="repair"
+            className="bg-card rounded-lg shadow-elegant p-8 md:p-10 border border-border mb-10"
+          >
             <h2 className="mb-4">3. How to repair tears and loose weaves</h2>
             <p className="mb-4 leading-relaxed">
               Small repairs are the difference between a five-year hat and a
               fifty-year hat. You only need three things: a blunt tapestry
-              needle, matching natural raffia or fine cotton thread, and a
-              clear textile glue.
+              needle, matching natural raffia or fine cotton thread, and a clear
+              textile glue.
             </p>
             <ul className="list-disc pl-6 space-y-3 leading-relaxed">
               <li>
                 <strong>Loose strand:</strong> tuck the strand back into the
-                weave with the needle, then anchor it with a pinhead-sized
-                drop of glue on the underside.
+                weave with the needle, then anchor it with a pinhead-sized drop
+                of glue on the underside.
               </li>
               <li>
                 <strong>Small tear (under 1 cm):</strong> bring the edges
@@ -249,19 +279,22 @@ const CareGuide = () => {
                 inside, and seal the stitch line with a thin film of glue.
               </li>
               <li>
-                <strong>Loose ribbon or sweatband:</strong> reattach with a
-                whip stitch in matching cotton thread — never with hot glue,
-                which discolours the straw over time.
+                <strong>Loose ribbon or sweatband:</strong> reattach with a whip
+                stitch in matching cotton thread — never with hot glue, which
+                discolours the straw over time.
               </li>
             </ul>
             <p className="mt-4 text-sm text-muted-foreground">
-              Anything larger than a fingernail deserves an artisan&apos;s
-              hand. Reach out and we will repair your Rif hat ourselves
-              whenever possible.
+              Anything larger than a fingernail deserves an artisan&apos;s hand.
+              Reach out and we will repair your Rif hat ourselves whenever
+              possible.
             </p>
           </section>
 
-          <section id="repair-quote" className="bg-primary/10 rounded-lg shadow-elegant p-8 md:p-10 border border-primary/20 mb-10">
+          <section
+            id="repair-quote"
+            className="bg-primary/10 rounded-lg shadow-elegant p-8 md:p-10 border border-primary/20 mb-10"
+          >
             <div className="flex flex-col md:flex-row items-center gap-6">
               <div className="p-4 bg-primary/20 rounded-full">
                 <Wrench className="h-8 w-8 text-primary" aria-hidden="true" />
@@ -271,9 +304,9 @@ const CareGuide = () => {
                   Need a repair? Ask our artisans for a quote
                 </h2>
                 <p className="text-muted-foreground leading-relaxed">
-                  If the damage is beyond a home fix, our Rif weavers can restore
-                  your hat by hand. Send a photo and we will reply with a
-                  personal repair estimate within 48 hours.
+                  If the damage is beyond a home fix, our Rif weavers can
+                  restore your hat by hand. Send a photo and we will reply with
+                  a personal repair estimate within 48 hours.
                 </p>
               </div>
               <Link
@@ -288,43 +321,47 @@ const CareGuide = () => {
                 aria-label="Request a repair quote from the Rif artisans"
               >
                 Request a quote
-                <ArrowRight
-                  className="h-4 w-4"
-                  aria-hidden="true"
-                />
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Link>
             </div>
           </section>
 
-          <section id="store" className="bg-card rounded-lg shadow-elegant p-8 md:p-10 border border-border mb-10">
-            <h2 className="mb-4">4. How to store a straw hat between seasons</h2>
+          <section
+            id="store"
+            className="bg-card rounded-lg shadow-elegant p-8 md:p-10 border border-border mb-10"
+          >
+            <h2 className="mb-4">
+              4. How to store a straw hat between seasons
+            </h2>
             <ul className="list-disc pl-6 space-y-3 leading-relaxed">
               <li>
-                Stuff the crown lightly with acid-free tissue paper to hold
-                its shape.
+                Stuff the crown lightly with acid-free tissue paper to hold its
+                shape.
               </li>
               <li>
-                Store the hat upside down on its crown, on a wide hat stand,
-                or inside a rigid hat box.
+                Store the hat upside down on its crown, on a wide hat stand, or
+                inside a rigid hat box.
               </li>
               <li>
-                Keep it cool, dark and dry — never on a sunny shelf, never in
-                a damp cellar, never in a plastic bag.
+                Keep it cool, dark and dry — never on a sunny shelf, never in a
+                damp cellar, never in a plastic bag.
               </li>
               <li>
-                Once a month in storage, give it 30 minutes of fresh air to
-                let any humidity escape.
+                Once a month in storage, give it 30 minutes of fresh air to let
+                any humidity escape.
               </li>
             </ul>
           </section>
 
-          <section id="weavers-note" className="bg-card rounded-lg shadow-elegant p-8 md:p-10 border border-border mb-10">
+          <section
+            id="weavers-note"
+            className="bg-card rounded-lg shadow-elegant p-8 md:p-10 border border-border mb-10"
+          >
             <h2 className="mb-4">A note from the Rif weavers</h2>
             <p className="leading-relaxed mb-4">
-              Every hat we ship from the Rif is woven by hand from doum palm
-              and raffia harvested in the same valleys our families have
-              worked for generations. Meet the people behind each piece on
-              our{' '}
+              Every hat we ship from the Rif is woven by hand from doum palm and
+              raffia harvested in the same valleys our families have worked for
+              generations. Meet the people behind each piece on our{' '}
               <Link to="/artisans" className="underline text-primary">
                 artisans page
               </Link>
@@ -336,8 +373,8 @@ const CareGuide = () => {
             </p>
             <p className="leading-relaxed">
               Looked after with these simple gestures, your hat will keep its
-              shape, scent and warmth long after the trend cycle has moved
-              on — and that is exactly the point.
+              shape, scent and warmth long after the trend cycle has moved on —
+              and that is exactly the point.
             </p>
           </section>
 
