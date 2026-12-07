@@ -7,7 +7,7 @@
 
 # Fiche du chapeau berbère
 
-- [ ] Remplacer les photos dominées par le sac par des vues centrées sur le chapeau.
-- [ ] Compléter et harmoniser les descriptions française et anglaise avec les données vérifiables.
-- [ ] Vérifier le rendu public de la fiche et de sa galerie.
+- [x] Remplacer les photos dominées par le sac par des vues centrées sur le chapeau.
+- [x] Compléter et harmoniser les descriptions française et anglaise avec les données vérifiables.
+- [x] Vérifier le rendu public de la fiche et de sa galerie.
 - [ ] Ajouter de vrais avis clients — en attente de témoignages authentiques ; aucun avis fictif ne sera publié.

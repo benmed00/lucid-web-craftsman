@@ -14,7 +14,7 @@ async function getDOMPurify() {
 export const sanitizeHtmlContent = async (content: string): Promise<string> => {
   const DOMPurify = await getDOMPurify();
   return DOMPurify.sanitize(content, {
-    ALLOWED_TAGS: ['p', 'br', 'strong', 'em', 'u', 'a'],
+    ALLOWED_TAGS: ['p', 'br', 'strong', 'em', 'u', 'a', 'ul', 'ol', 'li'],
     ALLOWED_ATTR: ['href', 'target'],
     ALLOW_DATA_ATTR: false,
     FORBID_ATTR: ['style', 'onclick', 'onload', 'onerror', 'onmouseover'],
