@@ -94,6 +94,7 @@ describe('AdminProducts generated description integration', () => {
     );
     vi.mocked(updateAdminProductReturnRow).mockResolvedValue({
       ...products[0],
+      artisan_id: null,
       description: proposed,
     });
     renderProducts();
