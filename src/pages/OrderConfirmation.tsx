@@ -527,6 +527,15 @@ const OrderConfirmation = () => {
   );
   const { clearCart } = useCart();
   const { user } = useAuth();
+  // Only a return from checkout may clear the cart or auto-redirect. Reopening
+  // an old confirmation from order history, an e-mail or an invoice is read-only.
+  const [isPostCheckoutReturn] = useState(() => {
+    try {
+      return localStorage.getItem('checkout_payment_pending') === 'true';
+    } catch {
+      return false;
+    }
+  });
 
   // Dedupes StrictMode’s double effect; still re-runs when order id or PayPal return query changes
   const preflightRunKey = useMemo(
@@ -535,10 +544,6 @@ const OrderConfirmation = () => {
     [orderId, needsCanonicalRedirect, isPayPal, searchParams, linkAccess]
   );
   const lastPreflightKey = useRef<string>('');
-
-  useEffect(() => {
-    clearCart(); // clear persisted cart via store only — removed direct localStorage writes to avoid split-brain with checkout keys
-  }, [clearCart]);
 
   // Single pass: no polling/retry (409/network used to mask race; we fail fast to error UI)
   const loadOrder = useCallback(
@@ -563,6 +568,14 @@ const OrderConfirmation = () => {
         setOrder(o);
         setItems(its);
         setOrderAccessToken(token); // keep for /invoice?token= and downloadInvoice without second sign
+        if (isPostCheckoutReturn) {
+          clearCart();
+          try {
+            localStorage.removeItem('checkout_payment_pending');
+          } catch {
+            // Storage can be unavailable; the loaded order is still valid.
+          }
+        }
         setState('success');
       } catch (e) {
         const msg = e instanceof Error ? e.message : 'Unknown error';
@@ -573,7 +586,7 @@ const OrderConfirmation = () => {
         setState('error'); // any sign/get failure → same hard error UI (no “minimal” fake order)
       }
     },
-    [linkAccess]
+    [linkAccess, clearCart, isPostCheckoutReturn]
   );
 
   useEffect(() => {
@@ -627,9 +640,9 @@ const OrderConfirmation = () => {
     linkAccess,
   ]);
 
-  // Auto-redirect for authenticated users after success
+  // Auto-redirect only belongs to the immediate post-checkout experience.
   useEffect(() => {
-    if (!user || state !== 'success') return;
+    if (!isPostCheckoutReturn || !user || state !== 'success') return;
     setRedirectCountdown(10);
     const interval = setInterval(() => {
       setRedirectCountdown((prev) => {
@@ -642,7 +655,7 @@ const OrderConfirmation = () => {
       });
     }, 1000);
     return () => clearInterval(interval);
-  }, [user, state, navigate]);
+  }, [isPostCheckoutReturn, user, state, navigate]);
 
   const handleDownloadInvoice = useCallback(async () => {
     if (!orderId) {
