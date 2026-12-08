@@ -293,3 +293,16 @@ export function subscribeOrdersTableUpdates(
     supabase.removeChannel(channel);
   };
 }
+
+/** Attach an order to a customer account (admin only, enforced by RLS). */
+export async function updateOrderCustomerLink(orderId: string, userId: string) {
+  const { data, error } = await supabase
+    .from('orders')
+    .update({ user_id: userId })
+    .eq('id', orderId)
+    .select('id, user_id')
+    .maybeSingle();
+  if (error) throw error;
+  if (!data) throw new Error("La commande n'a pas pu être mise à jour.");
+  return data;
+}

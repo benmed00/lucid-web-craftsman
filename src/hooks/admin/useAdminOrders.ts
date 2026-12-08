@@ -7,10 +7,7 @@
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
-import {
-  useOrders,
-  useOrderRealtimeUpdates,
-} from '@/hooks/useOrderManagement';
+import { useOrders, useOrderRealtimeUpdates } from '@/hooks/useOrderManagement';
 import { usePagination } from '@/hooks/usePagination';
 import { handleSupabaseError } from '@/lib/supabaseErrorHandler';
 import type { OrderFilters, OrderStatus } from '@/types/order.types';
@@ -62,6 +59,13 @@ export function useAdminOrders(options: UseAdminOrdersOptions = {}) {
         ? { ...prev, status: undefined }
         : { ...prev, status: [status as OrderStatus] }
     );
+  }, []);
+
+  const setStatusGroup = useCallback((statuses: OrderStatus[] | undefined) => {
+    setFilters((prev) => ({
+      ...prev,
+      status: statuses?.length ? statuses : undefined,
+    }));
   }, []);
 
   const setAnomalyFilter = useCallback((value: string) => {
@@ -130,6 +134,7 @@ export function useAdminOrders(options: UseAdminOrdersOptions = {}) {
     searchValue,
     setSearchValue,
     setStatusFilter,
+    setStatusGroup,
     setAnomalyFilter,
     setDateRange,
     clearFilters,

@@ -12,3 +12,5 @@ export { OrderCustomerTab } from './OrderCustomerTab';
 export { OrderPaymentTab } from './OrderPaymentTab';
 export { OrderCouponTab } from './OrderCouponTab';
 export { CheckoutSessionsTab } from './CheckoutSessionsTab';
+export { OrderQuickActionButton } from './OrderQuickActionButton';
+export { LinkOrderCustomerDialog } from './LinkOrderCustomerDialog';

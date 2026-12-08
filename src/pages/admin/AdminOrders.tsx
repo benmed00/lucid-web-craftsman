@@ -42,10 +42,24 @@ import {
 import { OrderAnomaliesList } from '@/components/admin/orders/OrderAnomaliesList';
 import { CheckoutSessionsTab } from '@/components/admin/orders/CheckoutSessionsTab';
 import { useAdminOrders } from '@/hooks/admin/useAdminOrders';
+import {
+  useCustomerDirectory,
+  useOrderStatusCounts,
+} from '@/hooks/admin/useOrderCustomers';
+import { OrderQuickActionButton } from '@/components/admin/orders/OrderQuickActionButton';
+import { LinkOrderCustomerDialog } from '@/components/admin/orders/LinkOrderCustomerDialog';
+import {
+  ORDER_STATUS_GROUPS,
+  findActiveGroupId,
+  getOrderCustomerSummary,
+} from '@/lib/admin/orderWorkflow';
 import { ORDER_STATUS_CONFIG, type OrderStatus } from '@/types/order.types';
 import { AddOrderDialog } from '@/components/admin/AddOrderDialog';
 import { ManualTestOrderStatus } from '@/components/admin/ManualTestOrderStatus';
-import { OrderEmailActions, type OrderEmailType } from '@/components/admin/orders/OrderEmailActions';
+import {
+  OrderEmailActions,
+  type OrderEmailType,
+} from '@/components/admin/orders/OrderEmailActions';
 import {
   AdminDataTable,
   type AdminDataTableColumn,
@@ -67,6 +81,12 @@ type OrderRow = ReturnType<typeof useAdminOrders>['paginatedOrders'][number];
 export default function AdminOrders() {
   const [selectedOrderId, setSelectedOrderId] = useState<string | null>(null);
   const [dateRange, setDateRangeState] = useState<DateRange | undefined>();
+  const [linkTarget, setLinkTarget] = useState<{
+    orderId: string;
+    email: string | null;
+  } | null>(null);
+  const { byId: customersById } = useCustomerDirectory();
+  const { data: groupCounts } = useOrderStatusCounts();
   const handleDateRangeChange = (range: DateRange | undefined) => {
     setDateRangeState(range);
     setDateRange(range?.from, range?.to);
@@ -99,6 +119,7 @@ export default function AdminOrders() {
     searchValue,
     setSearchValue,
     setStatusFilter,
+    setStatusGroup,
     setAnomalyFilter,
     setDateRange,
     clearFilters,
@@ -149,6 +170,48 @@ export default function AdminOrders() {
         ),
       },
       {
+        id: 'customer',
+        header: 'Client',
+        sortAccessor: (row) =>
+          getOrderCustomerSummary(row, customersById).name.toLowerCase(),
+        cell: (row) => {
+          const customer = getOrderCustomerSummary(row, customersById);
+          return (
+            <div className="min-w-[140px]">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="text-sm font-medium">{customer.name}</span>
+                {!customer.linked && (
+                  <Badge variant="secondary" className="text-[10px]">
+                    Sans compte
+                  </Badge>
+                )}
+              </div>
+              {customer.email && (
+                <span className="block text-xs text-muted-foreground">
+                  {customer.email}
+                </span>
+              )}
+              {!customer.linked && (
+                <Button
+                  variant="link"
+                  size="sm"
+                  className="h-auto min-h-9 p-0 text-xs"
+                  aria-label={`Rattacher la commande ${row.id
+                    .slice(0, 8)
+                    .toUpperCase()} à un client`}
+                  onClick={(event) => {
+                    event.stopPropagation();
+                    setLinkTarget({ orderId: row.id, email: customer.email });
+                  }}
+                >
+                  Rattacher à un client
+                </Button>
+              )}
+            </div>
+          );
+        },
+      },
+      {
         id: 'amount',
         header: 'Montant',
         sortAccessor: (row) => row.amount ?? 0,
@@ -169,22 +232,27 @@ export default function AdminOrders() {
         ),
       },
       {
+        id: 'action',
+        header: 'Action',
+        cell: (row) => (
+          <OrderQuickActionButton orderId={row.id} status={row.order_status} />
+        ),
+      },
+      {
         id: 'attention',
         header: '',
         className: 'w-[50px]',
         cell: (row) =>
           row.requires_attention ? (
-            <Badge
-              variant="destructive"
-              className="h-6 w-6 p-0 justify-center"
-            >
+            <Badge variant="destructive" className="h-6 w-6 p-0 justify-center">
               !
             </Badge>
           ) : null,
       },
     ],
-    []
+    [customersById]
   );
+  const activeGroupId = findActiveGroupId(filters.status);
 
   return (
     <div className="space-y-6 p-6">
@@ -275,6 +343,36 @@ export default function AdminOrders() {
           <TabsContent value="orders" className="space-y-6">
             <AttentionBanner />
             <OrderStatsCards />
+
+            {/* Suivi par statut */}
+            <div
+              role="group"
+              aria-label="Suivi par statut"
+              className="flex flex-wrap gap-2"
+            >
+              <Button
+                size="sm"
+                variant={filters.status?.length ? 'outline' : 'default'}
+                aria-pressed={!filters.status?.length}
+                onClick={() => setStatusGroup(undefined)}
+              >
+                Toutes
+              </Button>
+              {ORDER_STATUS_GROUPS.map((group) => (
+                <Button
+                  key={group.id}
+                  size="sm"
+                  variant={activeGroupId === group.id ? 'default' : 'outline'}
+                  aria-pressed={activeGroupId === group.id}
+                  onClick={() => setStatusGroup(group.statuses)}
+                >
+                  {group.label}
+                  <Badge variant="secondary" className="ml-2">
+                    {groupCounts?.[group.id] ?? '–'}
+                  </Badge>
+                </Button>
+              ))}
+            </div>
 
             {/* Filters */}
             <div className="flex flex-col sm:flex-row gap-4">
@@ -421,6 +519,12 @@ export default function AdminOrders() {
                 )}
               </SheetContent>
             </Sheet>
+
+            <LinkOrderCustomerDialog
+              orderId={linkTarget?.orderId ?? null}
+              orderEmail={linkTarget?.email ?? null}
+              onClose={() => setLinkTarget(null)}
+            />
           </TabsContent>
 
           <TabsContent value="checkouts">
