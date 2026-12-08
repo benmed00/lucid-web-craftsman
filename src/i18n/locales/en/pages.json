@@ -934,5 +934,48 @@
     "errorTitle": "Error",
     "errorDescription": "We could not process your request. Please try again.",
     "backHome": "Back to home"
+  },
+  "orderTracking": {
+    "seo": {
+      "title": "Order tracking — Rif Elegance",
+      "description": "Track your Rif Elegance order: validation, preparation, shipping and delivery."
+    },
+    "heading": "Order tracking",
+    "intro": "Enter your order reference and the email used at checkout to see where your order is.",
+    "referenceLabel": "Order reference",
+    "referenceHelp": "The 8 characters shown on your order confirmation, for example 006FB793.",
+    "emailLabel": "Email used for the order",
+    "submit": "Track my order",
+    "searching": "Searching…",
+    "notFound": "No order matches this reference and email. Please check both.",
+    "notOwned": "This order is not available from your session. Enter its reference and the email used at checkout.",
+    "contactLink": "Contact the shop",
+    "errors": {
+      "rate_limited": "Too many attempts. Please wait a minute before trying again.",
+      "invalid": "The reference or email is not in the right format.",
+      "failed": "Tracking is temporarily unavailable. Please try again shortly."
+    },
+    "orderTitle": "Order {{reference}}",
+    "placedOn": "Placed on {{date}}",
+    "journeyLabel": "Order journey",
+    "steps": {
+      "received": "Order received",
+      "validated": "Order validated",
+      "preparing": "Being prepared",
+      "shipped": "Shipped",
+      "delivered": "Delivered"
+    },
+    "stepDone": "Step completed",
+    "stepUpcoming": "Upcoming",
+    "carrier": "Carrier:",
+    "trackingNumber": "Tracking number:",
+    "trackParcel": "Track the parcel",
+    "estimatedDelivery": "Estimated delivery on {{date}}",
+    "items": "Items",
+    "unnamedItem": "Item",
+    "total": "Total: {{total}}",
+    "accountHint": "Have an account?",
+    "accountLink": "See all my orders",
+    "trackLink": "Track order"
   }
 }

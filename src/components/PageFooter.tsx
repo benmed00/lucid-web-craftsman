@@ -103,6 +103,15 @@ const PageFooter = () => {
             <ul className="space-y-2">
               <li>
                 <Link
+                  to="/suivi-commande"
+                  className="text-muted-foreground hover:text-foreground transition-colors"
+                  aria-label={t('common:footer.orderTrackingAria')}
+                >
+                  {t('common:footer.orderTracking')}
+                </Link>
+              </li>
+              <li>
+                <Link
                   to="/shipping"
                   className="text-muted-foreground hover:text-foreground transition-colors"
                   aria-label={t('common:footer.shippingAria')}

@@ -53,7 +53,9 @@
     "shippingAria": "Informations sur la livraison",
     "returnsAria": "Politique de retours et remboursements",
     "faqAria": "FAQ - Questions fréquemment posées",
-    "cgvAria": "CGV - Lire nos conditions générales de vente"
+    "cgvAria": "CGV - Lire nos conditions générales de vente",
+    "orderTracking": "Suivi de commande",
+    "orderTrackingAria": "Suivre ma commande"
   },
   "buttons": {
     "addToCart": "Ajouter au panier",

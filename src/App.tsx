@@ -77,6 +77,7 @@ const Auth = lazyWithRetry(() => import('./pages/Auth'));
 const EnhancedProfile = lazyWithRetry(() => import('./pages/EnhancedProfile'));
 const OrderHistory = lazyWithRetry(() => import('./pages/OrderHistory'));
 const Returns = lazyWithRetry(() => import('./pages/Returns'));
+const OrderTracking = lazyWithRetry(() => import('./pages/OrderTracking'));
 const Shipping = lazyWithRetry(() => import('./pages/Shipping'));
 const Story = lazyWithRetry(() => import('./pages/Story'));
 const Artisans = lazyWithRetry(() => import('./pages/Artisans'));
@@ -328,6 +329,18 @@ const App = () => {
                             <OrderHistory />
                           </Suspense>
                         }
+                      />
+                      <Route
+                        path="/suivi-commande"
+                        element={
+                          <Suspense fallback={<PageLoadingFallback />}>
+                            <OrderTracking />
+                          </Suspense>
+                        }
+                      />
+                      <Route
+                        path="/order-tracking"
+                        element={<AliasRedirect to="/suivi-commande" />}
                       />
                       <Route
                         path="/cart"

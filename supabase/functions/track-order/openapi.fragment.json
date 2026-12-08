@@ -1,0 +1,41 @@
+{
+  "summary": "Customer-safe order tracking by reference and checkout e-mail, or by owned order id",
+  "requestBody": {
+    "required": true,
+    "content": {
+      "application/json": {
+        "schema": {
+          "type": "object",
+          "properties": {
+            "reference": {
+              "type": "string",
+              "description": "Short order reference (8 characters) or full order id"
+            },
+            "email": {
+              "type": "string",
+              "description": "E-mail used at checkout"
+            },
+            "order_id": {
+              "type": "string",
+              "description": "Order id; requires the buyer session, guest session or an admin"
+            }
+          }
+        }
+      }
+    }
+  },
+  "responses": {
+    "200": {
+      "description": "found=true with lifecycle fields, or found=false",
+      "content": {
+        "application/json": {
+          "schema": {
+            "type": "object",
+            "properties": { "found": { "type": "boolean" } },
+            "additionalProperties": true
+          }
+        }
+      }
+    }
+  }
+}

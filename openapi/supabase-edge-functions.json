@@ -46,12 +46,20 @@
       "description": "Edge function `generate-invoice`"
     },
     {
+      "name": "generate-product-description",
+      "description": "Edge function `generate-product-description`"
+    },
+    {
       "name": "generate-sitemap",
       "description": "Edge function `generate-sitemap`"
     },
     {
       "name": "get-order-by-token",
       "description": "Edge function `get-order-by-token`"
+    },
+    {
+      "name": "mcp",
+      "description": "Edge function `mcp`"
     },
     {
       "name": "monitor-payment-events",
@@ -130,6 +138,10 @@
       "description": "Edge function `submit-contact`"
     },
     {
+      "name": "track-order",
+      "description": "Edge function `track-order`"
+    },
+    {
       "name": "translate-tag",
       "description": "Edge function `translate-tag`"
     },
@@ -166,6 +178,15 @@
               "type": "string"
             },
             "description": "Supabase anon (or service) key; required for functions.invoke."
+          },
+          {
+            "name": "x-guest-id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Guest session id for order ownership checks."
           }
         ],
         "responses": {
@@ -262,6 +283,15 @@
               "type": "string"
             },
             "description": "Supabase anon (or service) key; required for functions.invoke."
+          },
+          {
+            "name": "x-guest-id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Guest session id for order ownership checks."
           }
         ],
         "responses": {
@@ -358,6 +388,15 @@
               "type": "string"
             },
             "description": "Supabase anon (or service) key; required for functions.invoke."
+          },
+          {
+            "name": "x-guest-id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Guest session id for order ownership checks."
           }
         ],
         "responses": {
@@ -904,6 +943,102 @@
         }
       }
     },
+    "/functions/v1/generate-product-description": {
+      "post": {
+        "tags": ["generate-product-description"],
+        "summary": "Supabase Edge Function: generate-product-description",
+        "description": "Invoked as POST https://<project>.supabase.co/functions/v1/generate-product-description (unless overridden). See supabase/functions/generate-product-description/index.ts.",
+        "parameters": [
+          {
+            "name": "Authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Bearer JWT or anon key (Supabase client)."
+          },
+          {
+            "name": "apikey",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Supabase anon (or service) key; required for functions.invoke."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": true
+              },
+              "description": "JSON body per function implementation; add openapi.fragment.json for detail."
+            }
+          }
+        }
+      }
+    },
     "/functions/v1/generate-sitemap": {
       "get": {
         "tags": ["generate-sitemap"],
@@ -1222,6 +1357,93 @@
                   }
                 }
               }
+            }
+          }
+        }
+      }
+    },
+    "/functions/v1/mcp": {
+      "post": {
+        "tags": ["mcp"],
+        "summary": "Supabase Edge Function: mcp",
+        "description": "Invoked as POST https://<project>.supabase.co/functions/v1/mcp (unless overridden). See supabase/functions/mcp/index.ts.",
+        "parameters": [
+          {
+            "name": "apikey",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Supabase anon (or service) key; required for functions.invoke."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": true
+              },
+              "description": "JSON body per function implementation; add openapi.fragment.json for detail."
             }
           }
         }
@@ -1662,6 +1884,15 @@
               "type": "string"
             },
             "description": "Supabase anon (or service) key; required for functions.invoke."
+          },
+          {
+            "name": "x-guest-id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Guest session id for order ownership checks."
           }
         ],
         "responses": {
@@ -1863,6 +2094,15 @@
               "type": "string"
             },
             "description": "Supabase anon (or service) key; required for functions.invoke."
+          },
+          {
+            "name": "x-guest-id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Guest session id for order ownership checks."
           }
         ],
         "responses": {
@@ -1959,6 +2199,15 @@
               "type": "string"
             },
             "description": "Supabase anon (or service) key; required for functions.invoke."
+          },
+          {
+            "name": "x-guest-id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Guest session id for order ownership checks."
           }
         ],
         "responses": {
@@ -2055,6 +2304,15 @@
               "type": "string"
             },
             "description": "Supabase anon (or service) key; required for functions.invoke."
+          },
+          {
+            "name": "x-guest-id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Guest session id for order ownership checks."
           }
         ],
         "responses": {
@@ -2151,6 +2409,15 @@
               "type": "string"
             },
             "description": "Supabase anon (or service) key; required for functions.invoke."
+          },
+          {
+            "name": "x-guest-id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Guest session id for order ownership checks."
           }
         ],
         "responses": {
@@ -2247,6 +2514,15 @@
               "type": "string"
             },
             "description": "Supabase anon (or service) key; required for functions.invoke."
+          },
+          {
+            "name": "x-guest-id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Guest session id for order ownership checks."
           }
         ],
         "responses": {
@@ -2343,6 +2619,15 @@
               "type": "string"
             },
             "description": "Supabase anon (or service) key; required for functions.invoke."
+          },
+          {
+            "name": "x-guest-id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Guest session id for order ownership checks."
           }
         ],
         "responses": {
@@ -2439,6 +2724,15 @@
               "type": "string"
             },
             "description": "Supabase anon (or service) key; required for functions.invoke."
+          },
+          {
+            "name": "x-guest-id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Guest session id for order ownership checks."
           }
         ],
         "responses": {
@@ -2535,6 +2829,15 @@
               "type": "string"
             },
             "description": "Supabase anon (or service) key; required for functions.invoke."
+          },
+          {
+            "name": "x-guest-id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Guest session id for order ownership checks."
           }
         ],
         "responses": {
@@ -2631,6 +2934,15 @@
               "type": "string"
             },
             "description": "Supabase anon (or service) key; required for functions.invoke."
+          },
+          {
+            "name": "x-guest-id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Guest session id for order ownership checks."
           }
         ],
         "responses": {
@@ -2832,6 +3144,15 @@
               "type": "string"
             },
             "description": "Supabase anon (or service) key; required for functions.invoke."
+          },
+          {
+            "name": "x-guest-id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Guest session id for order ownership checks."
           }
         ],
         "responses": {
@@ -2928,6 +3249,15 @@
               "type": "string"
             },
             "description": "Supabase anon (or service) key; required for functions.invoke."
+          },
+          {
+            "name": "x-guest-id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Guest session id for order ownership checks."
           }
         ],
         "responses": {
@@ -3134,6 +3464,15 @@
               "type": "string"
             },
             "description": "Supabase anon (or service) key; required for functions.invoke."
+          },
+          {
+            "name": "x-guest-id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Guest session id for order ownership checks."
           }
         ],
         "responses": {
@@ -3243,6 +3582,110 @@
         }
       }
     },
+    "/functions/v1/track-order": {
+      "post": {
+        "tags": ["track-order"],
+        "summary": "Customer-safe order tracking by reference and checkout e-mail, or by owned order id",
+        "description": "Invoked as POST https://<project>.supabase.co/functions/v1/track-order (unless overridden). See supabase/functions/track-order/index.ts.",
+        "parameters": [
+          {
+            "name": "apikey",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Supabase anon (or service) key; required for functions.invoke."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "found=true with lifecycle fields, or found=false",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "found": {
+                      "type": "boolean"
+                    }
+                  },
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "reference": {
+                    "type": "string",
+                    "description": "Short order reference (8 characters) or full order id"
+                  },
+                  "email": {
+                    "type": "string",
+                    "description": "E-mail used at checkout"
+                  },
+                  "order_id": {
+                    "type": "string",
+                    "description": "Order id; requires the buyer session, guest session or an admin"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/functions/v1/translate-tag": {
       "post": {
         "tags": ["translate-tag"],
@@ -3266,6 +3709,15 @@
               "type": "string"
             },
             "description": "Supabase anon (or service) key; required for functions.invoke."
+          },
+          {
+            "name": "x-guest-id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Guest session id for order ownership checks."
           }
         ],
         "responses": {

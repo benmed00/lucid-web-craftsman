@@ -935,5 +935,48 @@
     "errorTitle": "Erreur",
     "errorDescription": "Impossible de traiter votre demande. Veuillez réessayer.",
     "backHome": "Retour à l'accueil"
+  },
+  "orderTracking": {
+    "seo": {
+      "title": "Suivi de commande — Rif Elegance",
+      "description": "Suivez votre commande Rif Elegance : validation, préparation, expédition et livraison."
+    },
+    "heading": "Suivi de commande",
+    "intro": "Saisissez la référence de votre commande et l’e-mail utilisé lors de l’achat pour voir où elle en est.",
+    "referenceLabel": "Référence de commande",
+    "referenceHelp": "Les 8 caractères indiqués sur votre confirmation de commande, par exemple 006FB793.",
+    "emailLabel": "E-mail utilisé pour la commande",
+    "submit": "Suivre ma commande",
+    "searching": "Recherche en cours…",
+    "notFound": "Aucune commande ne correspond à cette référence et à cet e-mail. Vérifiez les deux informations.",
+    "notOwned": "Cette commande n’est pas accessible depuis votre session. Saisissez sa référence et l’e-mail utilisé lors de l’achat.",
+    "contactLink": "Contacter la boutique",
+    "errors": {
+      "rate_limited": "Trop de tentatives. Patientez une minute avant de réessayer.",
+      "invalid": "La référence ou l’e-mail n’a pas le bon format.",
+      "failed": "Le suivi est momentanément indisponible. Réessayez dans un instant."
+    },
+    "orderTitle": "Commande {{reference}}",
+    "placedOn": "Passée le {{date}}",
+    "journeyLabel": "Parcours de la commande",
+    "steps": {
+      "received": "Commande reçue",
+      "validated": "Commande validée",
+      "preparing": "En préparation",
+      "shipped": "Expédiée",
+      "delivered": "Livrée"
+    },
+    "stepDone": "Étape terminée",
+    "stepUpcoming": "À venir",
+    "carrier": "Transporteur :",
+    "trackingNumber": "Numéro de suivi :",
+    "trackParcel": "Suivre le colis",
+    "estimatedDelivery": "Livraison estimée le {{date}}",
+    "items": "Articles",
+    "unnamedItem": "Article",
+    "total": "Total : {{total}}",
+    "accountHint": "Vous avez un compte ?",
+    "accountLink": "Voir toutes mes commandes",
+    "trackLink": "Suivre la commande"
   }
 }

@@ -23,15 +23,22 @@ export function CustomerOrderProgress({
           {t('orders.progress.paymentDueOnDelivery')}
         </p>
       )}
-      {presentation.canViewConfirmation && (
+      <div className="flex flex-wrap gap-2">
         <Button asChild variant="outline" className="min-h-12">
-          <Link
-            to={`/order-confirmation?order_id=${encodeURIComponent(order.id)}`}
-          >
-            {t('orders.viewConfirmation')}
+          <Link to={`/suivi-commande?order_id=${encodeURIComponent(order.id)}`}>
+            {t('orderTracking.trackLink')}
           </Link>
         </Button>
-      )}
+        {presentation.canViewConfirmation && (
+          <Button asChild variant="outline" className="min-h-12">
+            <Link
+              to={`/order-confirmation?order_id=${encodeURIComponent(order.id)}`}
+            >
+              {t('orders.viewConfirmation')}
+            </Link>
+          </Button>
+        )}
+      </div>
     </div>
   );
 }

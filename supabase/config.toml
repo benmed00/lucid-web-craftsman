@@ -76,6 +76,9 @@ verify_jwt = false
 [functions.order-confirmation-lookup]
 verify_jwt = false
 
+[functions.track-order]
+verify_jwt = false
+
 # Invoice generation: auth handled in-handler via signed HMAC token (guests),
 # Authorization Bearer (owner/admin), or x-guest-id match. The gateway must
 # NOT require a JWT, otherwise guests with only an order_access/invoice_access
