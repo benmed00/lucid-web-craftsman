@@ -1,6 +1,12 @@
 import { Helmet } from 'react-helmet-async';
 import { Product } from '@/shared/interfaces/Iproduct.interface';
 import { buildProductSchema, getProductAvailability } from './productSchema';
+import {
+  DEFAULT_SOCIAL_IMAGE,
+  resolvePageUrl,
+  resolveSocialImage,
+  STOREFRONT_ORIGIN,
+} from './metadataUrls';
 
 interface SEOProps {
   title?: string;
@@ -37,7 +43,7 @@ const SEOHelmet = ({
     'durable',
     'traditionnel',
   ],
-  image = '/assets/images/home_page_image.webp',
+  image = DEFAULT_SOCIAL_IMAGE,
   url,
   type = 'website',
   product,
@@ -59,9 +65,9 @@ const SEOHelmet = ({
           'durable',
           'traditionnel',
         ];
-  const siteUrl = 'https://www.rifelegance.com';
-  const fullUrl = url ? `${siteUrl}${url}` : siteUrl;
-  const fullImageUrl = image.startsWith('http') ? image : `${siteUrl}${image}`;
+  const siteUrl = STOREFRONT_ORIGIN;
+  const fullUrl = resolvePageUrl(url);
+  const fullImageUrl = resolveSocialImage(image);
 
   const productAvailability = product
     ? getProductAvailability(product)
@@ -142,7 +148,10 @@ const SEOHelmet = ({
       <meta property="og:description" content={description} />
       <meta property="og:image" content={fullImageUrl} />
       <meta property="og:url" content={fullUrl} />
-      <meta property="og:type" content={type} />
+      <meta
+        property="og:type"
+        content={type === 'article' ? 'article' : 'website'}
+      />
       <meta property="og:site_name" content="Rif Raw Straw" />
       <meta property="og:locale" content="fr_FR" />
 

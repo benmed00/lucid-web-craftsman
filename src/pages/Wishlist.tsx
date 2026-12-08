@@ -155,6 +155,7 @@ const Wishlist = () => {
         <SEOHelmet
           title={t('pages:wishlist.title')}
           description={t('pages:wishlist.emptyMessage')}
+          url="/wishlist"
         />
         <div className="min-h-dvh bg-background">
           <div className="container mx-auto px-4 py-16">
@@ -187,6 +188,7 @@ const Wishlist = () => {
         description={t('pages:wishlist.itemCount', {
           count: wishlistProducts.length,
         })}
+        url="/wishlist"
       />
       <div className="min-h-dvh bg-background">
         <div className="container mx-auto px-4 py-12">
