@@ -43,3 +43,9 @@
 - [x] Confirmer que le commit `a41f6ad3` est publié et que les nouveaux libellés sont servis sur www.rifelegance.com.
 - [x] Contrôler la règle avec la vraie commande `006FB793` : « Commande validée. En attente de préparation par la boutique. » et montant dû au livreur ; 37 tests ciblés réussis.
 - [ ] Vérifier l’historique publié dans une session client réelle — Supabase externe ne permet pas à Lovable de créer cette session.
+
+## Cohérence du catalogue (8 décembre 2026)
+- [x] Corriger le texte anglais du sac Premium et retirer les photos de panier de « Chapeaux Soleil ».
+- [x] Cabas : photos du cabas uni ; Chapeau de Soleil Tressé : catégorie Chapeaux et photos du chapeau.
+- [x] Masquer « Pochette Brodée à la Main » — à réafficher quand le propriétaire envoie les photos de la pochette.
+- [ ] Un seul modèle de chapeau : ne garder qu'une fiche visible — attend le choix du propriétaire.
