@@ -294,6 +294,47 @@ serve(async (req) => {
       );
     }
 
+    // The paid Stripe session must be the one this store created for this
+    // exact order, for the amount the order was created with.
+    const sessionOrderId = session.metadata?.order_id;
+    if (sessionOrderId && sessionOrderId !== orderData.id) {
+      logStep('Stripe session does not belong to this order');
+      return new Response(
+        JSON.stringify({ success: false, message: 'Order not found' }),
+        {
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+          status: 404,
+        }
+      );
+    }
+    const expectedMinor = authoritativeTotalMinor({
+      total_amount: orderData.total_amount ?? null,
+      amount: orderData.amount ?? null,
+    });
+    if (
+      !isInternalServiceCall &&
+      typeof session.amount_total === 'number' &&
+      expectedMinor > 0 &&
+      session.amount_total !== expectedMinor &&
+      !isOrderConfirmed(orderData)
+    ) {
+      // Leave confirmation to the signed Stripe webhook / reconciliation.
+      logStep('Amount differs from order — not confirming from return page', {
+        orderId: orderData.id,
+      });
+      return new Response(
+        JSON.stringify({
+          success: false,
+          message: 'Payment verification pending',
+          status: 'pending_verification',
+        }),
+        {
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+          status: 200,
+        }
+      );
+    }
+
     logStep('Order found', { orderId: orderData.id, status: orderData.status });
 
     // Associate with authenticated user if needed

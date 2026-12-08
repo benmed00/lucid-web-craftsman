@@ -1,5 +1,12 @@
-import { isAllowedAdminRecipient, RECIPIENT_NOT_ALLOWED_MESSAGE } from '../_shared/email-recipient.ts';
+import {
+  isAllowedAdminRecipient,
+  RECIPIENT_NOT_ALLOWED_MESSAGE,
+} from '../_shared/email-recipient.ts';
 import { maskEmail } from '../_shared/email-safety.ts';
+import {
+  safeCarrierTrackingUrl,
+  TRACKING_URL_NOT_ALLOWED_MESSAGE,
+} from '../_shared/tracking-url.ts';
 import { serve } from 'https://deno.land/std@0.190.0/http/server.ts';
 import { createClient, type SupabaseClient } from 'npm:@supabase/supabase-js@2';
 import * as React from 'https://esm.sh/react@18.3.1';
@@ -214,6 +221,18 @@ const handler = async (req: Request): Promise<Response> => {
       );
     }
 
+    // Only a known carrier's https page may be linked from a customer e-mail.
+    const trackingUrl = safeCarrierTrackingUrl(data.trackingUrl);
+    if (data.trackingUrl && !trackingUrl && !isInternalCall) {
+      return new Response(
+        JSON.stringify({ error: TRACKING_URL_NOT_ALLOWED_MESSAGE }),
+        {
+          status: 400,
+          headers: { 'Content-Type': 'application/json', ...corsHeaders },
+        }
+      );
+    }
+
     logStep('Rendering email template');
     const html = await renderAsync(
       React.createElement(ShippingNotificationEmail, {
@@ -221,7 +240,7 @@ const handler = async (req: Request): Promise<Response> => {
         orderNumber: data.orderId.slice(-8).toUpperCase(),
         trackingNumber: data.trackingNumber,
         carrier: data.carrier,
-        trackingUrl: data.trackingUrl,
+        trackingUrl: trackingUrl ?? undefined,
         estimatedDelivery: data.estimatedDelivery,
         shippingAddress: data.shippingAddress || {
           address: '',

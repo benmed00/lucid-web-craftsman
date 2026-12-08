@@ -1,4 +1,5 @@
 import { serve } from 'https://deno.land/std@0.168.0/http/server.ts';
+import { trustedClientIp } from '../_shared/client-ip.ts';
 import { createClient, type SupabaseClient } from 'npm:@supabase/supabase-js@2';
 
 import type { Database, Json } from '../_shared/database.types.ts';
@@ -289,12 +290,9 @@ serve(async (req) => {
     );
 
     // Get client info for security logging
-    // X-Forwarded-For can contain multiple IPs, take the first one
-    const forwardedFor = req.headers.get('x-forwarded-for') || '';
-    const clientIP =
-      forwardedFor.split(',')[0]?.trim() ||
-      req.headers.get('x-real-ip') ||
-      '0.0.0.0';
+    // Platform-set address only: a caller cannot pick whose rate limit it uses.
+    const trustedIp = trustedClientIp(req);
+    const clientIP = trustedIp === 'unknown' ? '0.0.0.0' : trustedIp;
     const userAgent = req.headers.get('user-agent') || 'unknown';
 
     // Check rate limiting

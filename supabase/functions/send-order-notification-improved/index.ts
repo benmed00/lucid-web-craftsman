@@ -1,6 +1,7 @@
 import { serve } from 'https://deno.land/std@0.190.0/http/server.ts';
 import { createClient, type SupabaseClient } from 'npm:@supabase/supabase-js@2';
 import type { Database } from '../_shared/database.types.ts';
+import { escapeHtml, maskEmail } from '../_shared/email-safety.ts';
 
 type DbClient = SupabaseClient<Database>;
 
@@ -35,6 +36,32 @@ type OrderNotificationEmailContext = OrderRow & {
   customer_email: string;
 };
 
+/** Statuses a notification may announce: legacy payment statuses + order lifecycle. */
+const NOTIFIABLE_STATUSES: ReadonlySet<string> = new Set([
+  'pending',
+  'paid',
+  'processing',
+  'shipped',
+  'delivered',
+  'cancelled',
+  'created',
+  'payment_pending',
+  'payment_failed',
+  'validation_in_progress',
+  'validated',
+  'preparing',
+  'in_transit',
+  'delivery_failed',
+  'partially_delivered',
+  'return_requested',
+  'returned',
+  'refunded',
+  'partially_refunded',
+  'archived',
+]);
+const ORDER_ID_SHAPE =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
 const getStatusText = (status: string): string => {
   const statusMap: { [key: string]: string } = {
     pending: 'En attente de paiement',
@@ -44,7 +71,7 @@ const getStatusText = (status: string): string => {
     delivered: 'Livrée',
     cancelled: 'Annulée',
   };
-  return statusMap[status] || status;
+  return statusMap[status] || escapeHtml(status);
 };
 
 const checkIdempotency = async (
@@ -112,7 +139,7 @@ const getEmailContent = (
         subject: `Confirmation de commande #${orderNumber}`,
         html: `<div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px;">
           <div style="text-align: center; margin-bottom: 30px;"><h1 style="color: #2c5530;">Merci pour votre commande !</h1></div>
-          <p>Bonjour ${orderData.customer_name},</p>
+          <p>Bonjour ${escapeHtml(orderData.customer_name)},</p>
           <p>Nous avons bien reçu votre paiement et votre commande #${orderNumber} est confirmée.</p>
           <div style="background: #f9f9f9; padding: 20px; border-radius: 8px; margin: 20px 0; border-left: 4px solid #2c5530;">
             <h3 style="margin-top: 0; color: #2c5530;">Détails de la commande</h3>
@@ -133,9 +160,9 @@ const getEmailContent = (
         subject: `📦 Votre commande #${orderNumber} a été expédiée`,
         html: `<div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px;">
           <h1 style="color: #2c5530; text-align: center;">Votre commande est en route !</h1>
-          <p>Bonjour ${orderData.customer_name},</p>
+          <p>Bonjour ${escapeHtml(orderData.customer_name)},</p>
           <p>Votre commande #${orderNumber} vient d'être expédiée.</p>
-          ${orderData.tracking_number ? `<p>N° de suivi: <strong>${orderData.tracking_number}</strong> (${orderData.carrier || ''})</p>` : ''}
+          ${orderData.tracking_number ? `<p>N° de suivi: <strong>${escapeHtml(orderData.tracking_number)}</strong> (${escapeHtml(orderData.carrier || '')})</p>` : ''}
           <p>Vous devriez la recevoir dans les prochains jours.</p>
           <div style="margin-top: 30px; text-align: center; color: #666;"><p>Cordialement,<br><strong style="color: #2c5530;">L'équipe Rif Raw Straw</strong></p></div></div>`,
       };
@@ -145,7 +172,7 @@ const getEmailContent = (
         subject: `✅ Votre commande #${orderNumber} a été livrée`,
         html: `<div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px;">
           <h1 style="color: #2c5530; text-align: center;">Commande livrée !</h1>
-          <p>Bonjour ${orderData.customer_name},</p>
+          <p>Bonjour ${escapeHtml(orderData.customer_name)},</p>
           <p>Votre commande #${orderNumber} a été livrée.</p>
           <p>Nous espérons que vos articles vous plaisent !</p>
           <div style="margin-top: 30px; text-align: center; color: #666;"><p>Cordialement,<br><strong style="color: #2c5530;">L'équipe Rif Raw Straw</strong></p></div></div>`,
@@ -156,7 +183,7 @@ const getEmailContent = (
         subject: `Annulation de votre commande #${orderNumber}`,
         html: `<div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px;">
           <h1 style="color: #dc2626; text-align: center;">Commande annulée</h1>
-          <p>Bonjour ${orderData.customer_name},</p>
+          <p>Bonjour ${escapeHtml(orderData.customer_name)},</p>
           <p>Le statut de votre commande #${orderNumber} est passé à: <strong>Annulée</strong></p>
           <p>Si vous avez déjà été débité, un remboursement sera effectué sous peu.</p>
           <div style="margin-top: 30px; text-align: center; color: #666;"><p>Cordialement,<br><strong style="color: #2c5530;">L'équipe Rif Raw Straw</strong></p></div></div>`,
@@ -167,7 +194,7 @@ const getEmailContent = (
         subject: `Mise à jour de votre commande #${orderNumber}`,
         html: `<div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px;">
           <h2 style="color: #2c5530;">Mise à jour de commande</h2>
-          <p>Bonjour ${orderData.customer_name},</p>
+          <p>Bonjour ${escapeHtml(orderData.customer_name)},</p>
           <p>Le statut de votre commande #${orderNumber} a été mis à jour: <strong>${statusText}</strong></p>
           <div style="margin-top: 30px; text-align: center; color: #666;"><p>Cordialement,<br><strong style="color: #2c5530;">L'équipe Rif Raw Straw</strong></p></div></div>`,
       };
@@ -228,7 +255,28 @@ const handler = async (req: Request): Promise<Response> => {
       }
     }
 
-    const payload: OrderNotificationPayload = await req.json();
+    const rawPayload = (await req
+      .json()
+      .catch(() => null)) as Partial<OrderNotificationPayload> | null;
+    if (
+      !rawPayload ||
+      typeof rawPayload.order_id !== 'string' ||
+      !ORDER_ID_SHAPE.test(rawPayload.order_id) ||
+      typeof rawPayload.new_status !== 'string' ||
+      !NOTIFIABLE_STATUSES.has(rawPayload.new_status)
+    ) {
+      return new Response(
+        JSON.stringify({ error: 'Invalid order_id or new_status' }),
+        {
+          status: 400,
+          headers: { 'Content-Type': 'application/json', ...corsHeaders },
+        }
+      );
+    }
+    const payload: OrderNotificationPayload = {
+      order_id: rawPayload.order_id,
+      new_status: rawPayload.new_status,
+    };
     console.log('Processing order notification:', payload);
 
     const alreadySent = await checkIdempotency(
@@ -290,11 +338,13 @@ const handler = async (req: Request): Promise<Response> => {
     );
 
     console.log(
-      `Sending email via Brevo to ${customerEmail} for order ${payload.order_id} status: ${payload.new_status}`
+      `Sending email via Brevo to ${maskEmail(customerEmail)} for order ${payload.order_id} status: ${payload.new_status}`
     );
 
     const emailResult = await sendBrevoEmail(customerEmail, subject, html);
-    console.log('Email sent successfully:', emailResult);
+    console.log('Email sent successfully:', {
+      messageId: emailResult.messageId,
+    });
 
     await supabase.from('email_logs').insert({
       template_name: templateName,

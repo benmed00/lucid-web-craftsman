@@ -21,6 +21,8 @@ export interface TokenPayload {
   order_id: string;
   type: TokenType;
   exp: number;
+  /** Guest session the token was issued to; absent for owner, admin and e-mail links. */
+  gid?: string;
 }
 
 function b64urlEncode(bytes: Uint8Array): string {
@@ -59,11 +61,15 @@ async function signWith(payload: TokenPayload): Promise<string> {
 }
 
 /** 30-day invoice token (backward-compatible). */
-export async function signToken(order_id: string): Promise<string> {
+export async function signToken(
+  order_id: string,
+  options: { guestId?: string | null } = {}
+): Promise<string> {
   return signWith({
     order_id,
     type: 'invoice_access',
     exp: Math.floor(Date.now() / 1000) + INVOICE_TTL_SECONDS,
+    ...(options.guestId ? { gid: options.guestId } : {}),
   });
 }
 
@@ -124,7 +130,26 @@ export async function verifyTokenPayload(token: string): Promise<TokenPayload> {
   // Backward compat: legacy invoice tokens may not have a type — assume invoice_access.
   const type: TokenType =
     payload.type === 'order_access' ? 'order_access' : 'invoice_access';
-  return { order_id: payload.order_id, type, exp: payload.exp };
+  return {
+    order_id: payload.order_id,
+    type,
+    exp: payload.exp,
+    ...(typeof payload.gid === 'string' && payload.gid
+      ? { gid: payload.gid }
+      : {}),
+  };
+}
+
+/**
+ * Invoice capability only: a short-lived order-confirmation token
+ * (`order_access`) never opens an invoice.
+ */
+export async function verifyInvoiceToken(token: string): Promise<TokenPayload> {
+  const payload = await verifyTokenPayload(token);
+  if (payload.type !== 'invoice_access') {
+    throw new Error('Wrong token type');
+  }
+  return payload;
 }
 
 /** Backward-compatible: returns order_id only. */

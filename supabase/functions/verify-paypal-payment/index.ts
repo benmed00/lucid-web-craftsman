@@ -145,7 +145,9 @@ serve(async (req) => {
       typeof paypal_order_id !== 'string' ||
       !/^[A-Za-z0-9]{8,40}$/.test(paypal_order_id) ||
       typeof order_id !== 'string' ||
-      !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(order_id)
+      !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(
+        order_id
+      )
     ) {
       return new Response(JSON.stringify({ error: 'Invalid request' }), {
         status: 400,
@@ -166,7 +168,12 @@ serve(async (req) => {
 
     // Ownership check for non-internal calls
     const userId = authenticatedUserId;
-    if (userId && existingOrder.user_id && existingOrder.user_id !== userId) {
+    // An order placed from an account can only be completed by that account.
+    if (
+      !isInternalCall &&
+      existingOrder.user_id &&
+      existingOrder.user_id !== userId
+    ) {
       return new Response(JSON.stringify({ error: 'Forbidden' }), {
         status: 403,
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },
@@ -252,7 +259,10 @@ serve(async (req) => {
 
     const expectedEur = Number(existingOrder.amount ?? 0) / 100; // DB stores cents
     if (!(expectedEur > 0) || Math.abs(paypalAmount - expectedEur) > 0.02) {
-      logStep('AMOUNT MISMATCH', { paypal: paypalAmount, expected: expectedEur });
+      logStep('AMOUNT MISMATCH', {
+        paypal: paypalAmount,
+        expected: expectedEur,
+      });
       throw new Error('Payment amount mismatch');
     }
 

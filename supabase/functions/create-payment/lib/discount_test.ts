@@ -6,6 +6,7 @@ import {
   hasCouponUsageRemaining,
   isCouponWithinDateRange,
   meetsCouponMinimumOrder,
+  resolveServerDiscount,
 } from './discount.ts';
 
 Deno.test('isCouponWithinDateRange: open bounds', () => {
@@ -77,3 +78,82 @@ Deno.test('computeDiscountAmountCents: fixed euros to cents', () => {
   );
   assertEquals(cents, 1250);
 });
+
+// --- Free shipping is granted by a coupon row only, never by the request ---
+
+function couponClient(row: Record<string, unknown> | null) {
+  const query = {
+    select: () => query,
+    eq: () => query,
+    maybeSingle: () => Promise.resolve({ data: row, error: null }),
+  };
+  return { from: () => query } as never;
+}
+const oneItem = [{ product: { price: 35 }, quantity: 1 }] as never;
+const noLog = () => {};
+
+Deno.test(
+  'resolveServerDiscount: client free-shipping flag without a coupon is ignored',
+  async () => {
+    const result = await resolveServerDiscount(
+      couponClient(null),
+      oneItem,
+      { includesFreeShipping: true } as never,
+      noLog
+    );
+    assertEquals(result.hasFreeShipping, false);
+    assertEquals(result.discountAmountCents, 0);
+  }
+);
+
+Deno.test(
+  'resolveServerDiscount: client free-shipping flag with an unknown code is ignored',
+  async () => {
+    const result = await resolveServerDiscount(
+      couponClient(null),
+      oneItem,
+      { code: 'NOPE', includesFreeShipping: true } as never,
+      noLog
+    );
+    assertEquals(result.hasFreeShipping, false);
+    assertEquals(result.verifiedDiscountCode, null);
+  }
+);
+
+Deno.test(
+  'resolveServerDiscount: a coupon without free shipping does not waive shipping',
+  async () => {
+    const result = await resolveServerDiscount(
+      couponClient({
+        code: 'TEN',
+        type: 'percentage',
+        value: 10,
+        includes_free_shipping: false,
+      }),
+      oneItem,
+      { code: 'TEN', includesFreeShipping: true } as never,
+      noLog
+    );
+    assertEquals(result.hasFreeShipping, false);
+    assertEquals(result.discountAmountCents, 350);
+  }
+);
+
+Deno.test(
+  'resolveServerDiscount: a coupon that grants free shipping waives it',
+  async () => {
+    const result = await resolveServerDiscount(
+      couponClient({
+        code: 'ABO',
+        type: 'percentage',
+        value: 10,
+        includes_free_shipping: true,
+      }),
+      oneItem,
+      { code: 'ABO' } as never,
+      noLog
+    );
+    assertEquals(result.hasFreeShipping, true);
+    assertEquals(result.discountAmountCents, 350);
+  }
+);

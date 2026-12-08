@@ -1,14 +1,18 @@
-import { getVerifiedGuestId } from '../_shared/guest-auth.ts';
 /**
  * sign-invoice-token — issues a 30-day HMAC token for invoice access.
  *
- * Caller must own the order (authenticated) OR provide matching x-guest-id.
+ * Caller must own the order (account or signed guest session), hold a signed
+ * link for it, or be an active admin.
  * Used by: order-confirmation page (frontend) and email templates (server-side).
  */
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import type { Database } from '../_shared/database.types.ts';
 import { jsonToRecord } from '../_shared/json-helpers.ts';
 import { signToken } from '../_shared/invoice/token.ts';
+import {
+  callerCanAccessOrder,
+  resolveOrderCaller,
+} from '../_shared/order-access.ts';
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -19,7 +23,6 @@ const corsHeaders = {
 
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL')!;
 const SERVICE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
-const ANON_KEY = Deno.env.get('SUPABASE_ANON_KEY')!;
 const admin = createClient<Database>(SUPABASE_URL, SERVICE_KEY);
 
 function json(body: unknown, status = 200) {
@@ -34,55 +37,43 @@ Deno.serve(async (req) => {
     return new Response(null, { headers: corsHeaders });
 
   try {
-    const { order_id } = await req.json();
-    if (!order_id) return json({ error: 'Missing order_id' }, 400);
+    const { order_id, access_token } = await req.json();
+    if (!order_id || typeof order_id !== 'string') {
+      return json({ error: 'Missing order_id' }, 400);
+    }
 
     const { data: order } = await admin
       .from('orders')
-      .select('user_id, metadata')
+      .select('id, user_id, metadata')
       .eq('id', order_id)
       .maybeSingle();
 
     if (!order) return json({ error: 'Order not found' }, 404);
 
-    let authorized = false;
-
-    const authHeader = req.headers.get('Authorization');
-    if (authHeader) {
-      const userClient = createClient<Database>(SUPABASE_URL, ANON_KEY, {
-        global: { headers: { Authorization: authHeader } },
-      });
-      const {
-        data: { user },
-      } = await userClient.auth.getUser();
-      if (user) {
-        if (order.user_id === user.id) authorized = true;
-        else {
-          const { data: isAdmin } = await admin.rpc('is_admin_user', {
-            user_uuid: user.id,
-          });
-          if (isAdmin) authorized = true;
-        }
-      }
+    // Same proof as the confirmation page: buyer, signed guest session,
+    // signed link for this order, or an active admin.
+    const caller = await resolveOrderCaller(req, admin);
+    if (!(await callerCanAccessOrder(caller, order, admin, access_token))) {
+      return json({ error: 'Unauthorized' }, 401);
     }
 
-    if (!authorized) {
-      const guestId = await getVerifiedGuestId(req, admin);
-      const orderGuestId = jsonToRecord(order.metadata).guest_id;
-      if (
-        typeof guestId === 'string' &&
-        typeof orderGuestId === 'string' &&
-        guestId === orderGuestId
-      )
-        authorized = true;
-    }
+    // A token earned only through a guest session stays tied to that session:
+    // generate-invoice refuses it once the session is rotated or revoked.
+    const orderGuestId = jsonToRecord(order.metadata).guest_id;
+    const isAccountOwner =
+      !!caller.userId && !!order.user_id && caller.userId === order.user_id;
+    const guestOnly =
+      !caller.isService &&
+      !isAccountOwner &&
+      !!caller.guestId &&
+      caller.guestId === orderGuestId;
 
-    if (!authorized) return json({ error: 'Unauthorized' }, 401);
-
-    const token = await signToken(order_id);
+    const token = await signToken(order_id, {
+      guestId: guestOnly ? caller.guestId : null,
+    });
     return json({ token });
   } catch (err: unknown) {
     console.error('[sign-invoice-token]', err);
-    return json({ error: err instanceof Error ? err.message : 'Failed' }, 500);
+    return json({ error: 'Failed' }, 500);
   }
 });

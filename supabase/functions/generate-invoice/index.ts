@@ -7,7 +7,7 @@ import { getVerifiedGuestId } from '../_shared/guest-auth.ts';
  * Storage: HTML persisted in `invoices` table; signed Storage URL future-ready.
  */
 import { createClient } from 'npm:@supabase/supabase-js@2';
-import { verifyToken } from '../_shared/invoice/token.ts';
+import { verifyInvoiceToken } from '../_shared/invoice/token.ts';
 import {
   validateInvoice,
   InvoiceValidationError,
@@ -68,7 +68,22 @@ async function authorize(
   // 1) Signed token wins (works for guests + email links)
   if (body.token) {
     try {
-      const tokenOrderId = await verifyToken(body.token);
+      // Invoice links only: an order-confirmation token is refused here.
+      const tokenPayload = await verifyInvoiceToken(body.token);
+      const tokenOrderId = tokenPayload.order_id;
+      if (tokenPayload.gid) {
+        // Issued to a guest session: valid only while that session still
+        // owns the order (rotation moves the order to the new session id).
+        const { data: tokenOrder } = await admin
+          .from('orders')
+          .select('metadata')
+          .eq('id', tokenOrderId)
+          .maybeSingle();
+        const currentGuestId = jsonToRecord(tokenOrder?.metadata).guest_id;
+        if (currentGuestId !== tokenPayload.gid) {
+          throw new Error('Guest session no longer valid');
+        }
+      }
       console.log('[generate-invoice][auth]', reqId, 'token verified', {
         tokenOrderId,
         bodyOrderId: body.order_id ?? null,
@@ -82,7 +97,11 @@ async function authorize(
       console.warn('[generate-invoice][auth]', reqId, 'token verify failed', {
         error: e instanceof Error ? e.message : String(e),
       });
-      throw new Error('Unauthorized');
+      // A wrong-type token proves nothing here; the caller may still be the
+      // signed-in buyer, an admin or the guest session (checked below).
+      const wrongTypeOnly =
+        e instanceof Error && e.message === 'Wrong token type';
+      if (!wrongTypeOnly || !body.order_id) throw new Error('Unauthorized');
     }
   }
 

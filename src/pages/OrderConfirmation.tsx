@@ -32,6 +32,7 @@ import { useCart } from '@/stores';
 import { useAuth } from '@/context/AuthContext';
 import {
   downloadInvoice as downloadInvoiceShared,
+  requestInvoiceToken,
   requestOrderToken,
   fetchOrderByToken,
   type OrderByTokenResponse,
@@ -154,12 +155,12 @@ function isOrderPayloadValid(order: OrderRow, items: ItemRow[]): boolean {
 function OrderSuccess({
   order,
   items,
-  orderAccessToken, // same HMAC as sign-order-token success; /invoice?token=… avoids guest_id on generate-invoice
+  invoiceToken, // invoice-only HMAC from sign-invoice-token; the order token never opens an invoice
   onDownloadInvoice,
 }: {
   order: OrderRow;
   items: ItemRow[];
-  orderAccessToken: string; // 15m order_access token, kept for links + optional invoice re-open
+  invoiceToken: string | null;
   onDownloadInvoice: () => void;
 }) {
   const { t, i18n } = useTranslation('pages');
@@ -248,10 +249,10 @@ function OrderSuccess({
                 {t('paymentSuccess.orderConfirmation.viewOrders')}
               </Link>
             </Button>
-          ) : (
+          ) : !invoiceToken ? null : (
             <Button asChild variant="outline" size="lg" className="gap-2">
               <Link
-                to={`/invoice/${order.id}?token=${encodeURIComponent(orderAccessToken)}`} // guest invoice: token auth, not x-guest-id
+                to={`/invoice/${order.id}?token=${encodeURIComponent(invoiceToken)}`} // guest invoice: token auth, not x-guest-id
               >
                 <Download className="w-5 h-5" />
                 {t('paymentSuccess.orderConfirmation.guestInvoiceLink')}
@@ -521,7 +522,8 @@ const OrderConfirmation = () => {
   const [state, setState] = useState<ConfirmationState>('loading'); // only loading|success|error: no “processing” retry phase
   const [order, setOrder] = useState<OrderRow | null>(null); // set only from get-order-by-token (no Supabase .from in this page)
   const [items, setItems] = useState<ItemRow[]>([]); // same source as order (token response)
-  const [orderAccessToken, setOrderAccessToken] = useState<string | null>(null); // HMAC for invoice tab + download; avoids re-minting when possible
+  const [orderAccessToken, setOrderAccessToken] = useState<string | null>(null); // 15m HMAC that loaded this page's order
+  const [invoiceToken, setInvoiceToken] = useState<string | null>(null); // invoice-only HMAC for the invoice tab + download
   const [redirectCountdown, setRedirectCountdown] = useState<number | null>(
     null
   );
@@ -567,7 +569,11 @@ const OrderConfirmation = () => {
 
         setOrder(o);
         setItems(its);
-        setOrderAccessToken(token); // keep for /invoice?token= and downloadInvoice without second sign
+        setOrderAccessToken(token);
+        // Invoice links need their own token; a failure only hides the link.
+        requestInvoiceToken(oid, linkAccess)
+          .then(setInvoiceToken)
+          .catch(() => setInvoiceToken(null));
         if (isPostCheckoutReturn) {
           clearCart();
           try {
@@ -663,9 +669,9 @@ const OrderConfirmation = () => {
       return;
     }
     try {
-      // Reuse minted HMAC if present; else one more sign — generate-invoice never uses x-guest-id
+      // Reuse the invoice token if present; else sign one now.
       const invToken =
-        orderAccessToken ?? (await requestOrderToken(orderId, linkAccess));
+        invoiceToken ?? (await requestInvoiceToken(orderId, linkAccess));
       await downloadInvoiceShared(orderId, invToken);
     } catch {
       toast.error(t('paymentSuccess.orderConfirmation.toastInvoiceError'), {
@@ -674,7 +680,7 @@ const OrderConfirmation = () => {
         ),
       });
     }
-  }, [orderId, orderAccessToken, linkAccess, t]);
+  }, [orderId, invoiceToken, linkAccess, t]);
 
   return (
     <div className="min-h-dvh bg-background">
@@ -697,12 +703,12 @@ const OrderConfirmation = () => {
             </div>
           )}
 
-          {/* Guard orderAccessToken so we never link to /invoice without a signed string */}
+          {/* Render only once the order was loaded with a signed token */}
           {state === 'success' && order && orderAccessToken && (
             <OrderSuccess
               order={order}
               items={items}
-              orderAccessToken={orderAccessToken}
+              invoiceToken={invoiceToken}
               onDownloadInvoice={handleDownloadInvoice}
             />
           )}

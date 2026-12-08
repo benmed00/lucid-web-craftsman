@@ -31,6 +31,8 @@ import {
 } from '@/services/adminPromoCodesApi';
 import { toast } from 'sonner';
 
+import { generatePromoCode } from '@/lib/admin/promoCode';
+
 interface NewsletterSubscription {
   id: string;
   email: string;
@@ -247,9 +249,7 @@ const AdminMarketing = () => {
   };
 
   const generateCode = () => {
-    const randomCode =
-      'PROMO' + Math.random().toString(36).substr(2, 6).toUpperCase();
-    setNewCoupon({ ...newCoupon, code: randomCode });
+    setNewCoupon({ ...newCoupon, code: generatePromoCode() });
   };
 
   const deleteCoupon = async (couponId: string) => {

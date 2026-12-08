@@ -12,6 +12,7 @@
  * e-mail both answer `{ found: false }` so the endpoint cannot be used to
  * enumerate orders.
  */
+import { trustedClientIp } from '../_shared/client-ip.ts';
 import { z } from 'zod';
 import type { RateLimitStore } from '../_shared/rate-limit/rate-limit.ts';
 import { authoritativeTotalMinor } from '../_shared/order-money.ts';
@@ -109,8 +110,7 @@ const escapeLike = (value: string): string =>
   value.replace(/[\\%_]/g, (c) => `\\${c}`);
 
 function clientIp(req: Request): string {
-  const forwarded = req.headers.get('x-forwarded-for') ?? '';
-  return forwarded.split(',')[0]?.trim() || 'unknown';
+  return trustedClientIp(req);
 }
 
 function safeTrackingUrl(url: string | null): string | null {

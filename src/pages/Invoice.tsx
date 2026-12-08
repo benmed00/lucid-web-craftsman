@@ -5,9 +5,9 @@
  * Calls the generate-invoice Edge Function and renders the returned HTML
  * inline via iframe srcDoc — clean same-origin URL, no blob: URLs.
  *
- * "Ma commande" links with `?order_id=` only: order confirmation mints a
- * fresh `order_access` token. Do not pass the invoice `invoice_access`
- * token — get-order-by-token accepts only `order_access`.
+ * `?token=` must be an `invoice_access` token (confirmation e-mail or
+ * sign-invoice-token); the confirmation page's `order_access` token is
+ * refused here, and get-order-by-token accepts only `order_access`.
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useParams, useSearchParams, Link } from 'react-router-dom';

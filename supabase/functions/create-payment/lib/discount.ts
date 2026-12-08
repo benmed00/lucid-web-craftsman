@@ -67,8 +67,8 @@ export type ServerDiscountResult = {
 };
 
 /**
- * Server-side coupon validation. Starts from client `includesFreeShipping` hint;
- * may extend free shipping when the coupon grants it.
+ * Server-side coupon validation. Free shipping comes only from a coupon row
+ * that grants it; the client's `includesFreeShipping` value is never trusted.
  */
 export async function resolveServerDiscount(
   supabase: SupabaseClient,
@@ -77,7 +77,7 @@ export async function resolveServerDiscount(
   log: LogStep
 ): Promise<ServerDiscountResult> {
   let discountAmountCents = 0;
-  let hasFreeShipping = discount?.includesFreeShipping === true;
+  let hasFreeShipping = false;
   let verifiedDiscountCode: string | null = null;
 
   if (discount?.code) {
@@ -110,8 +110,7 @@ export async function resolveServerDiscount(
             subtotalEuros
           );
           verifiedDiscountCode = coupon.code;
-          hasFreeShipping =
-            hasFreeShipping || coupon.includes_free_shipping === true;
+          hasFreeShipping = coupon.includes_free_shipping === true;
           log('Server-verified discount', {
             code: coupon.code,
             discountCents: discountAmountCents,

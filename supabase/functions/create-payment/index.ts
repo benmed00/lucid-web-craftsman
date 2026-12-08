@@ -214,7 +214,7 @@ serve(async (req) => {
       }
       const postalCode = customerInfo.postalCode?.trim() ?? '';
       if (!/^44\d{3}$/.test(postalCode)) {
-        logStep('COD rejected — ineligible postal code', { postalCode });
+        logStep('COD rejected — ineligible postal code');
         return new Response(
           JSON.stringify({
             error:

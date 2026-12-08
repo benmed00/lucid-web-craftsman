@@ -52,7 +52,7 @@ export async function fetchInvoice(
   const res = await fetch(`${FUNCTIONS_URL}/generate-invoice`, {
     method: 'POST',
     headers,
-    body: JSON.stringify({ order_id: orderId, token }), // token: HMAC from email or sign-order-token; primary guest auth
+    body: JSON.stringify({ order_id: orderId, token }), // token: invoice HMAC from email or sign-invoice-token; primary guest auth
   });
 
   if (!res.ok) {
@@ -192,22 +192,34 @@ export async function fetchOrderByToken(
   return res.json();
 }
 
-/** Request a signed token for sharing/email use (30-day invoice token). */
-export async function requestInvoiceToken(orderId: string): Promise<string> {
+/**
+ * Request a signed invoice token. The server answers only for the order's
+ * buyer (account or signed guest session), the signed link (`accessToken`)
+ * from the payment return URL, or an admin.
+ */
+export async function requestInvoiceToken(
+  orderId: string,
+  accessToken?: string | null
+): Promise<string> {
   const {
     data: { session },
   } = await supabase.auth.getSession();
   const headers: Record<string, string> = {
     'Content-Type': 'application/json',
     apikey: resolvedSupabasePublishableKey,
+    ...getGuestRequestHeaders(),
   };
   if (session?.access_token)
-    headers.Authorization = `Bearer ${session.access_token}`; // only signed-in owners/admins or edge pairing — no x-guest-id
+    headers.Authorization = `Bearer ${session.access_token}`;
 
   const res = await fetch(`${FUNCTIONS_URL}/sign-invoice-token`, {
     method: 'POST',
     headers,
-    body: JSON.stringify({ order_id: orderId }),
+    body: JSON.stringify(
+      accessToken
+        ? { order_id: orderId, access_token: accessToken }
+        : { order_id: orderId }
+    ),
   });
   if (!res.ok) throw new InvoiceError('Cannot sign token');
   const { token } = await res.json();

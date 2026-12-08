@@ -66,7 +66,12 @@ export function callerOwnsOrder(
   return !!(caller.guestId && orderGuestId && caller.guestId === orderGuestId);
 }
 
-/** True when `token` is a valid, unexpired signed link for exactly this order. */
+/**
+ * True when `token` is a valid, unexpired signed link for exactly this order.
+ * A 15-minute `order_access` token is not a link: it cannot be traded for a
+ * fresh one, so access ends when the proof that earned it (account, guest
+ * session, admin role) ends.
+ */
 export async function linkTokenMatchesOrder(
   token: unknown,
   orderId: string
@@ -74,7 +79,7 @@ export async function linkTokenMatchesOrder(
   if (typeof token !== 'string' || !token || token.length > 600) return false;
   try {
     const payload = await verifyTokenPayload(token);
-    return payload.order_id === orderId;
+    return payload.type !== 'order_access' && payload.order_id === orderId;
   } catch {
     return false;
   }

@@ -29,6 +29,7 @@ vi.mock('@/services/supabaseFunctionsApi', () => ({
 }));
 vi.mock('@/lib/invoice/generateInvoice', () => ({
   requestOrderToken: mocks.requestOrderToken,
+  requestInvoiceToken: vi.fn().mockResolvedValue('signed-invoice-token'),
   fetchOrderByToken: mocks.fetchOrderByToken,
   downloadInvoice: mocks.downloadInvoice,
 }));
