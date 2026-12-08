@@ -34,3 +34,9 @@
 - [x] Vérifier l’acceptation et la remise de l’e-mail par Brevo pour la commande créée.
 - [ ] Désactiver le blocage des adresses IP inconnues dans Brevo — connexion au compte Brevo requise.
 - [x] Confirmer la remise et l’ouverture de l’e-mail via les événements Brevo.
+
+# Motifs d’attente dans les historiques
+
+- [x] Partager les raisons liées au statut et au paiement à la livraison entre les deux historiques.
+- [x] Masquer les confirmations inaccessibles sans modifier les droits d’accès.
+- [x] Vérifier les cas paiement, validation, livraison et statut inconnu : 39 tests réussis ; aperçu navigateur vérifié avec des données fictives (sans session client réelle).

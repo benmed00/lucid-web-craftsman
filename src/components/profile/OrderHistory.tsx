@@ -1,4 +1,7 @@
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { CustomerOrderProgress } from '@/components/orders/CustomerOrderProgress';
+import { customerOrderStatus } from '@/lib/customerOrderStatus';
 import { User } from '@supabase/supabase-js';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -305,6 +308,7 @@ function OrderItemsList({ items }: { items: Order['order_items'] }) {
 }
 
 export function OrderHistory({ user }: OrderHistoryProps) {
+  const { t } = useTranslation('pages');
   const { data: orders = [], isLoading } = useQuery({
     queryKey: ['orders', user.id],
     queryFn: () => fetchOrders(user.id),
@@ -372,7 +376,7 @@ export function OrderHistory({ user }: OrderHistoryProps) {
         <CardContent>
           <div className="space-y-4">
             {orders.map((order, index) => {
-              const status = order.order_status || order.status || 'pending';
+              const status = customerOrderStatus(order);
               const config = getStatusConfig(status);
               const Icon = config.icon;
               const isExpanded = expandedOrders.has(order.id);
@@ -395,9 +399,10 @@ export function OrderHistory({ user }: OrderHistoryProps) {
                             className="flex items-center gap-1 text-xs"
                           >
                             <Icon className="h-3 w-3" />
-                            {config.label}
+                            {t(`orders.status.${status}`)}
                           </Badge>
                         </div>
+                        <CustomerOrderProgress order={order} />
                         <div className="flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
                           <span className="flex items-center gap-1">
                             <Calendar className="h-3 w-3" />

@@ -3,6 +3,8 @@ import { useTranslation } from 'react-i18next';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '@/context/AuthContext';
 import { fetchCustomerOrdersDetailed } from '@/services/orderService';
+import { CustomerOrderProgress } from '@/components/orders/CustomerOrderProgress';
+import { customerOrderStatus } from '@/lib/customerOrderStatus';
 
 import PageFooter from '@/components/PageFooter';
 import SEOHelmet from '@/components/seo/SEOHelmet';
@@ -59,6 +61,7 @@ interface Order {
   amount: number;
   currency: string;
   status: string;
+  order_status?: string | null;
   stripe_session_id: string | null;
   tracking_number: string | null;
   tracking_url: string | null;
@@ -137,12 +140,6 @@ const OrderHistory = () => {
         {label}
       </Badge>
     );
-  };
-
-  const getStatusDescription = (status: string) => {
-    return t(`orders.statusDescription.${status}`, {
-      defaultValue: t('orders.statusDescription.pending'),
-    });
   };
 
   if (!user && !loading) {
@@ -250,7 +247,7 @@ const OrderHistory = () => {
                               id: order.id.slice(-8),
                             })}
                           </h3>
-                          {getStatusBadge(order.status)}
+                          {getStatusBadge(customerOrderStatus(order))}
                         </div>
 
                         <div className="text-sm text-muted-foreground mb-3">
@@ -261,9 +258,7 @@ const OrderHistory = () => {
                               { locale: dateLocale }
                             )}
                           </p>
-                          <p className="mt-1">
-                            {getStatusDescription(order.status)}
-                          </p>
+                          <CustomerOrderProgress order={order} />
                         </div>
 
                         <div className="flex items-center gap-4 text-sm">
@@ -280,13 +275,6 @@ const OrderHistory = () => {
                       </div>
 
                       <div className="flex flex-wrap items-center gap-2">
-                        <Button asChild variant="outline" className="min-h-12">
-                          <Link
-                            to={`/order-confirmation?order_id=${encodeURIComponent(order.id)}`}
-                          >
-                            {t('orders.viewConfirmation')}
-                          </Link>
-                        </Button>
                         <Dialog>
                           <DialogTrigger asChild>
                             <Button
@@ -307,7 +295,9 @@ const OrderHistory = () => {
                                   id: selectedOrder?.id.slice(-8),
                                 })}
                                 {selectedOrder &&
-                                  getStatusBadge(selectedOrder.status)}
+                                  getStatusBadge(
+                                    customerOrderStatus(selectedOrder)
+                                  )}
                               </DialogTitle>
                               <DialogDescription>
                                 {selectedOrder &&

@@ -72,6 +72,38 @@ describe('Customer order confirmation navigation', () => {
     );
     expect(await screen.findByText(id)).toBeInTheDocument();
   });
+  it.each([
+    ['payment_pending', /En attente de paiement :|Awaiting payment:/],
+    ['validation_in_progress', /En attente de validation|Awaiting validation/],
+    ['in_transit', /En attente de livraison|Awaiting delivery/],
+    ['cancelled', /Votre commande est annulée|Your order is cancelled/],
+  ])(
+    'explains %s directly without a broken confirmation link',
+    async (order_status, reason) => {
+      auth.user = { id: 'customer-123' };
+      vi.mocked(fetchCustomerOrdersDetailed).mockResolvedValue([
+        {
+          id: 'past-order',
+          status: 'pending',
+          order_status,
+          created_at: '2026-12-07T10:00:00Z',
+          amount: 4500,
+          order_items: [],
+          order_status_history: [],
+        },
+      ] as unknown as Awaited<ReturnType<typeof fetchCustomerOrdersDetailed>>);
+      openOrders();
+      expect(await screen.findByText(reason)).toBeInTheDocument();
+      expect(
+        screen.queryByRole('link', {
+          name: /Voir la confirmation|View confirmation/,
+        })
+      ).not.toBeInTheDocument();
+      expect(
+        screen.getByRole('button', { name: /Voir le détail|View Details/ })
+      ).toBeInTheDocument();
+    }
+  );
   it('does not request any customer orders without a signed-in user', async () => {
     openOrders();
     await screen.findByRole('button', { name: /Se connecter|Sign in/ });
