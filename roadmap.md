@@ -48,4 +48,4 @@
 - [x] Corriger le texte anglais du sac Premium et retirer les photos de panier de « Chapeaux Soleil ».
 - [x] Cabas : photos du cabas uni ; Chapeau de Soleil Tressé : catégorie Chapeaux et photos du chapeau.
 - [x] Masquer « Pochette Brodée à la Main » — à réafficher quand le propriétaire envoie les photos de la pochette.
-- [ ] Un seul modèle de chapeau : ne garder qu'une fiche visible — attend le choix du propriétaire.
+- [x] Un seul modèle de chapeau : le propriétaire garde les trois fiches visibles ; rien à masquer.
