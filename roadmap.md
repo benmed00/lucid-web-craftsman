@@ -40,3 +40,6 @@
 - [x] Partager les raisons liées au statut et au paiement à la livraison entre les deux historiques.
 - [x] Masquer les confirmations inaccessibles sans modifier les droits d’accès.
 - [x] Vérifier les cas paiement, validation, livraison et statut inconnu : 39 tests réussis ; aperçu navigateur vérifié avec des données fictives (sans session client réelle).
+- [x] Confirmer que le commit `a41f6ad3` est publié et que les nouveaux libellés sont servis sur www.rifelegance.com.
+- [x] Contrôler la règle avec la vraie commande `006FB793` : « Commande validée. En attente de préparation par la boutique. » et montant dû au livreur ; 37 tests ciblés réussis.
+- [ ] Vérifier l’historique publié dans une session client réelle — Supabase externe ne permet pas à Lovable de créer cette session.
