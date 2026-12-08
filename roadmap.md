@@ -53,6 +53,7 @@
 
 ## Aperçu animé Apple Messages
 
-- [ ] Créer une boucle avec les photos réelles de la boutique, sans son.
-- [ ] Ajouter la vidéo de partage et les textes français, conserver la photo fixe et le domaine principal.
-- [ ] Vérifier la vidéo et les balises ; publication à approuver.
+- [x] Créer une boucle avec les photos réelles de la boutique, sans son.
+- [x] Ajouter la vidéo de partage et les textes français, conserver la photo fixe et le domaine principal.
+- [x] Vérifier la vidéo et les balises : lecture navigateur réussie, MP4 1200×630 de 6 secondes, 868 Ko, sans son.
+- [ ] Publier l’aperçu sur www.rifelegance.com — en attente de l’approbation du propriétaire.
