@@ -55,7 +55,9 @@
     "faqAria": "FAQ - Questions fréquemment posées",
     "cgvAria": "CGV - Lire nos conditions générales de vente",
     "orderTracking": "Suivi de commande",
-    "orderTrackingAria": "Suivre ma commande"
+    "orderTrackingAria": "Suivre ma commande",
+    "customerLogin": "Connexion client",
+    "customerLoginAria": "Me connecter pour voir mes commandes"
   },
   "buttons": {
     "addToCart": "Ajouter au panier",

@@ -161,7 +161,10 @@ const OrderHistory = () => {
             <p className="text-muted-foreground mb-6">
               {t('orders.loginRequired.description')}
             </p>
-            <Button onClick={() => navigate('/auth')} className="w-full">
+            <Button
+              onClick={() => navigate('/auth?redirect=/orders')}
+              className="w-full"
+            >
               {t('orders.signIn')}
             </Button>
           </div>

@@ -98,6 +98,15 @@ const Footer = () => {
               </li>
               <li>
                 <a
+                  href="/auth?redirect=/orders"
+                  className="text-muted-foreground hover:text-primary transition-colors text-sm sm:text-base block py-1 touch-manipulation"
+                  aria-label={t('footer.customerLoginAria')}
+                >
+                  {t('footer.customerLogin')}
+                </a>
+              </li>
+              <li>
+                <a
                   href="/suivi-commande"
                   className="text-muted-foreground hover:text-primary transition-colors text-sm sm:text-base block py-1 touch-manipulation"
                   aria-label={t('footer.orderTrackingAria')}

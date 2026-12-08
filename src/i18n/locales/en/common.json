@@ -55,7 +55,9 @@
     "faqAria": "FAQ - Frequently asked questions",
     "cgvAria": "T&C - Read our terms and conditions",
     "orderTracking": "Order tracking",
-    "orderTrackingAria": "Track my order"
+    "orderTrackingAria": "Track my order",
+    "customerLogin": "Customer login",
+    "customerLoginAria": "Sign in to see my orders"
   },
   "buttons": {
     "addToCart": "Add to cart",

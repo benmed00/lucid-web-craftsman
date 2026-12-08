@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -15,6 +15,7 @@ import {
 } from '@/utils/xssProtection';
 import { createRateLimiter } from '@/utils/validation';
 import { OTPAuthFlow } from '@/components/auth/OTPAuthFlow';
+import { getPostLoginRedirect } from '@/lib/auth/postLoginRedirect';
 import authHeroWebp from '@/assets/auth-hero.webp';
 import authHeroJpg from '@/assets/auth-hero.jpg';
 
@@ -43,13 +44,15 @@ export default function Auth() {
   const [isLoading, setIsLoading] = useState(false);
 
   const navigate = useNavigate();
+  const location = useLocation();
+  const afterLogin = getPostLoginRedirect(location.search);
   const { toast } = useToast();
   const { signIn, signUp, user } = useOptimizedAuth();
   const { csrfToken } = useCsrfToken();
 
   useEffect(() => {
-    if (user) navigate('/');
-  }, [user, navigate]);
+    if (user) navigate(afterLogin, { replace: true });
+  }, [user, navigate, afterLogin]);
 
   const handleSignIn = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -149,7 +152,7 @@ export default function Auth() {
 
   const handleOTPSuccess = () => {
     setView('signin');
-    navigate('/');
+    navigate(afterLogin, { replace: true });
   };
 
   // OTP flows
