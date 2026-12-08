@@ -45,7 +45,14 @@
 - [ ] Vérifier l’historique publié dans une session client réelle — Supabase externe ne permet pas à Lovable de créer cette session.
 
 ## Cohérence du catalogue (8 décembre 2026)
+
 - [x] Corriger le texte anglais du sac Premium et retirer les photos de panier de « Chapeaux Soleil ».
 - [x] Cabas : photos du cabas uni ; Chapeau de Soleil Tressé : catégorie Chapeaux et photos du chapeau.
 - [x] Masquer « Pochette Brodée à la Main » — à réafficher quand le propriétaire envoie les photos de la pochette.
 - [x] Un seul modèle de chapeau : le propriétaire garde les trois fiches visibles ; rien à masquer.
+
+## Aperçu animé Apple Messages
+
+- [ ] Créer une boucle avec les photos réelles de la boutique, sans son.
+- [ ] Ajouter la vidéo de partage et les textes français, conserver la photo fixe et le domaine principal.
+- [ ] Vérifier la vidéo et les balises ; publication à approuver.

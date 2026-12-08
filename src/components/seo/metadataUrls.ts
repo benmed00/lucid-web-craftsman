@@ -1,5 +1,7 @@
+import shareImage from '@/assets/boutique-share.jpg.asset.json';
+
 export const STOREFRONT_ORIGIN = 'https://www.rifelegance.com';
-export const DEFAULT_SOCIAL_IMAGE = `${STOREFRONT_ORIGIN}/assets/images/home_page_image.webp`;
+export const DEFAULT_SOCIAL_IMAGE = `${STOREFRONT_ORIGIN}${shareImage.url}`;
 
 /** Resolve images without concatenating a host and an unprefixed path. */
 export function resolveSocialImage(image?: string): string {
